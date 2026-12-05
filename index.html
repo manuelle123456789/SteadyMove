@@ -79,6 +79,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 
 .trow{padding:4px 0 2px;border-bottom:1px solid var(--line)}
 .trow:last-of-type{border-bottom:0}
+.tblock{padding:12px 0 14px;border-bottom:1px solid var(--line)}
+.tblock .tlbl{color:var(--muted);margin-bottom:10px}
 .linkbtn{display:flex;width:100%;justify-content:space-between;align-items:center;margin-top:10px;padding:12px;border-radius:12px;background:var(--card2);color:var(--muted);font-size:14px;text-align:left}
 .linkbtn b{color:var(--text)}
 .linkbtn .caret{transition:transform .2s}
@@ -294,6 +296,13 @@ html[data-theme=dark] .modal{background:rgba(0,8,20,.65)}
 html[data-theme=dark] [style*="#6A4FB3"]{color:#B9A6F0!important}
 html[data-theme=dark] #timer.rest,html[data-theme=dark] #timer.cool{background:#011A36}
 
+/* ===== Steigern ===== */
+.stepper{display:flex;align-items:center;gap:8px;margin-top:10px}
+.stepper button{flex:1;white-space:nowrap;background:var(--soft);color:var(--accent);border-radius:10px;padding:9px 6px;font-weight:700;font-size:14px}
+.stepper span{flex:none;font-size:12px;color:var(--muted);text-align:center;min-width:64px;line-height:1.2}
+#timer .tstep{display:flex;gap:10px;justify-content:center;margin-top:12px}
+#timer .tstep button{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600}
+#timer .stepper button{background:rgba(255,255,255,.14);color:#fff}
 /* ===== Schnellstart ===== */
 .quick{margin:0 0 14px}
 .quick h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px;font-weight:600}
@@ -485,7 +494,7 @@ details.sec .secbody>.card{border:0;padding:4px 4px 0;box-shadow:none;background
   <div class="total" id="tTotal"></div>
   <div class="bar"><i id="tBar"></i></div>
   <div id="tSingle">
-    <div class="cur"><div class="exn" id="tEx"></div><div class="exr" id="tReps"></div><div id="tExDesc"></div></div>
+    <div class="cur"><div class="exn" id="tEx"></div><div class="exr" id="tReps"></div><div id="tExDesc"></div><div class="tstep" id="tStep"><button id="tEasier">▼ leichter</button><button id="tHarder">▲ steigern</button></div></div>
     <div class="next" id="tNext"></div>
     <div class="rounds" id="tRounds"></div>
   </div>
@@ -647,6 +656,50 @@ const STAB_TYPES = {ext:'Anti-Streckung',rot:'Rotation & Anti-Rotation',lat:'Ant
 const STAB_MAP = {"Unterarmstütz": "ext", "Hollow Hold": "ext", "Dead Bug": "ext", "Kettlebell Dead Bug": "ext", "Bear Crawl": "ext", "Band Pallof Press (je Seite)": "rot", "Plank Shoulder Taps": "rot", "Bird Dog": "rot", "Plank Up-Downs": "rot", "Kettlebell Around the World": "rot", "Turkish Get-up (je Seite)": "rot", "Kettlebell Halo": "rot", "Seitstütz (je Seite)": "lat", "Kettlebell Suitcase Carry (je Seite)": "lat", "Kettlebell Windmill (je Seite)": "lat", "Superman": "hip", "Swimmers": "hip", "Einbeinige Glute Bridge (je Seite)": "hip", "Einbeiniges Kreuzheben (je Seite)": "hip"};
 const CORE_EXERCISES = [{"name": "Body Saw", "regions": ["core", "bauch"], "reps": 10, "unit": "wdh", "equip": [], "desc": "Unterarmstütz. Den ganzen Körper über die Unterarme langsam vor und zurück schieben, Rücken bleibt gerade, kein Hohlkreuz.", "stab": "ext", "core": "tief"}, {"name": "Bärenstand halten", "regions": ["core"], "reps": 30, "unit": "sek", "equip": [], "desc": "Vierfüßlerstand, Knie 2–3 cm über dem Boden anheben und halten. Rücken flach, ruhig atmen.", "stab": "ext"}, {"name": "Hollow Rocks", "regions": ["core", "bauch"], "reps": 15, "unit": "wdh", "equip": [], "desc": "Aus dem Hollow Hold vor und zurück schaukeln wie ein Schaukelstuhl. Unterer Rücken bleibt rund am Boden, Körperspannung halten.", "stab": "ext", "core": "tief", "hard": true}, {"name": "Plank mit Arm- und Beinheben", "regions": ["core"], "reps": 12, "unit": "wdh", "equip": [], "desc": "Hoher Liegestütz. Abwechselnd einen Arm nach vorn oder ein Bein nach hinten anheben, Hüfte bleibt waagerecht.", "stab": "rot"}, {"name": "Bird Dog im Stütz", "regions": ["core"], "reps": 10, "unit": "wdh", "equip": [], "desc": "Hoher Liegestütz. Gegenüberliegenden Arm und Bein gleichzeitig anheben und kurz halten, Seite wechseln. Becken nicht kippen.", "stab": "rot", "hard": true}, {"name": "Seitstütz mit Hüftheben (je Seite)", "regions": ["core", "bauch"], "reps": 10, "unit": "wdh", "equip": [], "desc": "Seitstütz auf dem Unterarm. Hüfte langsam Richtung Boden senken und wieder über die Linie anheben.", "stab": "lat", "core": "anti"}, {"name": "Seitstütz mit Rotation (je Seite)", "regions": ["core"], "reps": 10, "unit": "wdh", "equip": [], "desc": "Seitstütz, oberer Arm zur Decke. Arm unter dem Körper durchfädeln und wieder aufdrehen, Hüfte bleibt oben.", "stab": "rot"}, {"name": "Copenhagen Plank (je Seite)", "regions": ["core", "beine"], "reps": 20, "unit": "sek", "equip": [], "desc": "Seitstütz, oberes Bein auf Sofa oder Stuhl, unteres Bein in der Luft. Halten, Körper gerade. Trainiert auch die Adduktoren.", "stab": "lat", "hard": true}, {"name": "Glute Bridge March", "regions": ["core", "po"], "reps": 12, "unit": "wdh", "equip": [], "desc": "Glute Bridge oben halten und abwechselnd ein Knie zur Brust heben. Becken bleibt gerade, nicht absinken.", "stab": "hip"}, {"name": "Umgekehrter Stütz", "regions": ["core", "po", "arme"], "reps": 30, "unit": "sek", "equip": [], "desc": "Im Sitzen Hände hinter dem Po, Beine gestreckt. Hüfte anheben, bis der Körper eine Linie bildet, halten.", "stab": "hip"}, {"name": "Kettlebell Racked Carry (je Seite)", "regions": ["core"], "reps": 40, "unit": "sek", "equip": ["kettlebell"], "desc": "Kettlebell in der Frontposition an der Schulter tragen und aufrecht gehen. Nicht zur Seite oder nach hinten lehnen.", "stab": "lat"}, {"name": "Kettlebell Overhead Carry (je Seite)", "regions": ["core", "schultern"], "reps": 30, "unit": "sek", "equip": ["kettlebell"], "desc": "Kettlebell mit gestrecktem Arm über Kopf tragen und gehen. Rippen unten, kein Hohlkreuz.", "stab": "lat"}, {"name": "Kettlebell Plank Pull-Through", "regions": ["core"], "reps": 12, "unit": "wdh", "equip": ["kettlebell"], "desc": "Hoher Liegestütz, Kettlebell neben dem Körper. Mit der gegenüberliegenden Hand unter dem Körper durchziehen, Hüfte ruhig.", "stab": "rot"}, {"name": "Kettlebell Plank Row (je Seite)", "regions": ["core", "ruecken"], "reps": 8, "unit": "wdh", "equip": ["kettlebell"], "desc": "Hoher Liegestütz, eine Hand am Kettlebell-Griff. Kettlebell zur Hüfte rudern, ohne dass sich der Körper aufdreht.", "stab": "rot", "hard": true}, {"name": "Kettlebell Holzhacker (je Seite)", "regions": ["core", "bauch"], "reps": 10, "unit": "wdh", "equip": ["kettlebell"], "desc": "Kettlebell diagonal von der Hüfte über die andere Schulter führen und kontrolliert zurück. Bewegung aus dem Rumpf.", "stab": "rot", "core": "schraeg"}, {"name": "Kettlebell Suitcase Deadlift (je Seite)", "regions": ["core", "beine"], "reps": 10, "unit": "wdh", "equip": ["kettlebell"], "desc": "Kettlebell seitlich neben einem Fuß. Mit geradem Rücken einseitig aufheben, ohne zur Seite zu kippen.", "stab": "lat"}, {"name": "Band Holzhacker (je Seite)", "regions": ["core", "bauch"], "reps": 12, "unit": "wdh", "equip": ["band"], "desc": "Band unten befestigt. Diagonal vom Knie über die gegenüberliegende Schulter ziehen, Arme gestreckt, Bewegung aus dem Rumpf.", "stab": "rot", "core": "schraeg"}, {"name": "Band Dead Bug", "regions": ["core", "bauch"], "reps": 10, "unit": "wdh", "equip": ["band"], "desc": "Dead Bug, die Hände halten ein hinter dem Kopf befestigtes Band über der Brust. Unterer Rücken bleibt am Boden.", "stab": "ext", "core": "tief"}, {"name": "Band Seitneigung (je Seite)", "regions": ["core"], "reps": 12, "unit": "wdh", "equip": ["band"], "desc": "Auf einem Bandende stehen, anderes Ende in der Hand. Kontrolliert zur Gegenseite aufrichten und langsam zurück.", "stab": "lat"}, {"name": "Band Überkopfdrücken kniend", "regions": ["core", "schultern"], "reps": 12, "unit": "wdh", "equip": ["band"], "desc": "Aufrecht kniend, Band unter den Knien. Über Kopf drücken, ohne ins Hohlkreuz zu gehen, Po angespannt.", "stab": "ext"}, {"name": "Band Glute Bridge", "regions": ["core", "po"], "reps": 15, "unit": "wdh", "equip": ["band"], "desc": "Band über den Knien. Glute Bridge und oben die Knie gegen das Band nach außen drücken.", "stab": "hip"}];
 const ABS_EXERCISES = [{"name": "Sit-ups", "regions": ["bauch"], "reps": 12, "unit": "wdh", "equip": [], "desc": "Rückenlage, Füße aufgestellt. Mit Bauchkraft Wirbel für Wirbel bis zum Sitzen aufrollen und langsam wieder ablegen. Nicht mit Schwung arbeiten.", "core": "gerade"}, {"name": "Toe Touches", "regions": ["bauch"], "reps": 15, "unit": "wdh", "equip": [], "desc": "Rückenlage, Beine senkrecht nach oben. Mit gestreckten Armen Richtung Zehen greifen, dabei die Schultern vom Boden lösen. Langsam zurück.", "core": "gerade"}, {"name": "Butterfly Sit-ups", "regions": ["bauch"], "reps": 12, "unit": "wdh", "equip": [], "desc": "Fußsohlen aneinander, Knie fallen nach außen. Arme über dem Kopf, aufrollen und mit den Händen zu den Füßen greifen, langsam ablegen.", "core": "gerade"}, {"name": "Crunch halten", "regions": ["bauch"], "reps": 20, "unit": "sek", "equip": [], "desc": "Crunch-Position: Schulterblätter angehoben, Blick schräg nach oben. Oben halten und ruhig weiteratmen, Nacken locker.", "core": "gerade"}, {"name": "Klappmesser", "regions": ["bauch"], "reps": 10, "unit": "wdh", "equip": [], "desc": "Rückenlage, Arme und Beine gestreckt. Oberkörper und Beine gleichzeitig anheben und in der Mitte treffen, kontrolliert ablegen.", "core": "gerade", "hard": true}, {"name": "Kettlebell Crunch", "regions": ["bauch"], "reps": 12, "unit": "wdh", "equip": ["kettlebell"], "desc": "Rückenlage, Füße aufgestellt, Kettlebell an den Hörnern auf der Brust. Schulterblätter mit Bauchkraft anheben, langsam ablegen.", "core": "gerade"}, {"name": "Kettlebell Sit-up", "regions": ["bauch"], "reps": 10, "unit": "wdh", "equip": ["kettlebell"], "desc": "Kettlebell vor der Brust halten, Füße aufgestellt. Bis zum Sitzen aufrollen und kontrolliert ablegen. Füße bleiben am Boden.", "core": "gerade", "hard": true}, {"name": "Band Crunch kniend", "regions": ["bauch"], "reps": 15, "unit": "wdh", "equip": ["band"], "desc": "Band oben befestigt, kniend die Enden neben dem Kopf halten. Oberkörper einrollen, Ellbogen Richtung Knie, Hüfte bleibt ruhig.", "core": "gerade"}];
+/* Klassiker & Reha-Basics (v50). reha = sehr leichte Variante, nur bei Level Anfänger */
+const BASIC_EXERCISES = [
+  {name:'Unterarmstütz auf den Knien',regions:['bauch','core'],reps:20,unit:'sek',equip:[],core:'tief',stab:'ext',reha:true,desc:'Unterarme unter den Schultern, Knie am Boden. Becken anheben, bis Knie, Hüfte und Kopf eine Linie bilden. Bauch leicht anspannen, ruhig weiteratmen.'},
+  {name:'Seitstütz auf den Knien (je Seite)',regions:['bauch','core'],reps:15,unit:'sek',equip:[],core:'anti',stab:'lat',reha:true,desc:'Seitlage, Unterarm unter der Schulter, Knie angewinkelt. Hüfte anheben, bis Knie, Hüfte und Kopf eine Linie bilden. Seite wechseln.'},
+  {name:'Hoher Stütz',regions:['core','bauch','schultern'],reps:30,unit:'sek',equip:[],core:'tief',stab:'ext',desc:'Liegestützposition mit gestreckten Armen, Hände unter den Schultern. Körper bildet eine gerade Linie, Po nicht nach oben schieben, ruhig atmen.'},
+  {name:'Toe Taps in Rückenlage',regions:['bauch','core'],reps:16,unit:'wdh',equip:[],core:'tief',stab:'ext',reha:true,desc:'Rückenlage, Beine angehoben, Knie im rechten Winkel. Unterer Rücken bleibt am Boden. Abwechselnd eine Fußspitze langsam zum Boden tippen und zurückführen.'},
+  {name:'Seitliche Crunches (je Seite)',regions:['bauch'],reps:12,unit:'wdh',equip:[],core:'schraeg',desc:'Seitlage, Knie leicht angewinkelt, obere Hand am Hinterkopf. Oberkörper seitlich anheben, Rippen Richtung Hüfte ziehen, langsam ablegen.'},
+  {name:'Scheibenwischer mit angewinkelten Beinen',regions:['bauch','core'],reps:12,unit:'wdh',equip:[],core:'schraeg',stab:'rot',desc:'Rückenlage, Arme seitlich ausgestreckt, Knie im rechten Winkel angehoben. Beine langsam zu einer Seite kippen, Schultern bleiben am Boden, zur Mitte zurück und zur anderen Seite.'},
+  {name:'Plank Hip Dips',regions:['bauch','core'],reps:16,unit:'wdh',equip:[],core:'schraeg',stab:'rot',desc:'Im Unterarmstütz die Hüfte kontrolliert abwechselnd zur linken und rechten Seite Richtung Boden drehen. Schultern bleiben ruhig über den Ellbogen.'},
+  {name:'Knie zum Ellbogen im Stand',regions:['bauch','core','cardio'],reps:20,unit:'wdh',equip:[],core:'schraeg',stab:'rot',reha:true,desc:'Aufrecht stehen, Hände am Hinterkopf. Ein Knie anheben und den gegenüberliegenden Ellbogen dazu drehen. Abwechselnd, ruhig und kontrolliert.'},
+  {name:'Ausfallschritt mit Rumpfdrehung',regions:['ganzkoerper','beine','core'],reps:12,unit:'wdh',equip:[],stab:'rot',desc:'Großer Schritt nach vorn in den Ausfallschritt. Unten den Oberkörper zur Seite des vorderen Beins drehen, zurück zur Mitte und hochdrücken. Seiten abwechseln.'},
+  {name:'Holzhacker ohne Gewicht (je Seite)',regions:['core','bauch','ganzkoerper'],reps:12,unit:'wdh',equip:[],core:'schraeg',stab:'rot',desc:'Hände gefaltet über einer Schulter. Diagonal nach unten zum gegenüberliegenden Knie ziehen, dabei leicht in die Knie gehen und den Oberkörper mitdrehen. Kontrolliert zurück.'},
+  {name:'Unterarmstütz mit Armstrecken',regions:['core','bauch','schultern'],reps:12,unit:'wdh',equip:[],core:'anti',stab:'rot',desc:'Unterarmstütz, Füße etwas breiter. Abwechselnd einen Arm nach vorn strecken, ohne dass sich die Hüfte dreht. Becken bleibt ruhig und parallel zum Boden.'},
+  {name:'Bärenstand mit Schultertippen',regions:['core','schultern','ganzkoerper'],reps:16,unit:'wdh',equip:[],stab:'rot',desc:'Vierfüßlerstand, Knie eine Handbreit über dem Boden. Abwechselnd mit einer Hand die gegenüberliegende Schulter antippen, ohne dass sich Rücken oder Becken bewegen.'},
+  {name:'Burpee ohne Sprung',regions:['ganzkoerper','cardio'],reps:8,unit:'wdh',equip:[],desc:'Hände vor den Füßen aufsetzen, Beine nacheinander nach hinten in den Stütz setzen, nacheinander zurückholen und aufrichten. Ohne Sprung, gelenkschonend.'},
+  {name:'Aufstehen vom Stuhl',regions:['beine','po'],reps:10,unit:'wdh',equip:[],reha:true,desc:'Auf der vorderen Stuhlhälfte sitzen, Füße hüftbreit. Oberkörper leicht nach vorn, ohne Hände aufstehen und langsam wieder hinsetzen. Knie zeigen in Richtung Zehen.'},
+  {name:'Ausfallschritte rückwärts',regions:['beine','po'],reps:12,unit:'wdh',equip:[],desc:'Aus dem aufrechten Stand einen großen Schritt nach hinten, hinteres Knie Richtung Boden. Über die vordere Ferse zurückdrücken. Seiten abwechseln.'},
+  {name:'Seitliches Beinheben in Seitlage (je Seite)',regions:['po','beine'],reps:15,unit:'wdh',equip:[],reha:true,desc:'Seitlage, unteres Bein leicht angewinkelt. Oberes Bein gestreckt langsam anheben, Fußspitze zeigt nach vorn, Becken kippt nicht nach hinten. Langsam absenken.'},
+  {name:'Clamshells (je Seite)',regions:['po'],reps:15,unit:'wdh',equip:[],reha:true,desc:'Seitlage, Knie angewinkelt, Fersen zusammen. Oberes Knie öffnen wie eine Muschel, Becken bleibt ruhig. Langsam schließen.'},
+  {name:'Wand-Liegestütze',regions:['brust','arme'],reps:12,unit:'wdh',equip:[],reha:true,desc:'Etwa eine Armlänge vor der Wand stehen, Hände auf Schulterhöhe an der Wand. Körper gerade, Brust zur Wand senken und zurückdrücken.'},
+  {name:'Schattenboxen',regions:['cardio','schultern','arme'],reps:40,unit:'sek',equip:[],desc:'Leicht versetzter Stand, Fäuste vor dem Kinn. Schnelle, lockere Schläge abwechselnd nach vorn, dabei leicht auf den Fußballen federn.'}
+];
+/* Steigerungsketten: gleiche Übung, schwerere Ausführung (leicht → schwer) */
+const CHAINS=[
+  ['Wand-Liegestütze','Erhöhte Liegestütze','Knie-Liegestütze','Liegestütze','Decline Push-ups'],
+  ['Unterarmstütz auf den Knien','Unterarmstütz','Unterarmstütz mit Armstrecken','Plank mit Arm- und Beinheben','Body Saw'],
+  ['Seitstütz auf den Knien (je Seite)','Seitstütz (je Seite)','Seitstütz mit Hüftheben (je Seite)','Seitstütz mit Rotation (je Seite)'],
+  ['Hoher Stütz','Plank Shoulder Taps','Plank Up-Downs'],
+  ['Burpee ohne Sprung','Squat Thrusts','Burpees','Burpee mit Liegestütz'],
+  ['Aufstehen vom Stuhl','Kniebeugen','Jump Squats'],
+  ['Ausfallschritte rückwärts','Ausfallschritte','Bulgarian Split Squats (je Seite)','Wechselsprung-Ausfallschritte'],
+  ['Glute Bridges','Glute Bridge March','Einbeinige Glute Bridge (je Seite)'],
+  ['Toe Taps in Rückenlage','Dead Bug','Hollow Hold','Hollow Rocks'],
+  ['Bird Dog','Bird Dog im Stütz'],
+  ['Crunches','Sit-ups','Klappmesser'],
+  ['Knie zum Ellbogen im Stand','Bicycle Crunches'],
+  ['Bärenstand halten','Bärenstand mit Schultertippen','Bear Crawl'],
+  ['Step Jacks (ohne Springen)','Hampelmänner','Seal Jacks'],
+  ['Laufen auf der Stelle','Skipping (High Knees)'],
+  ['Superman','Swimmers'],
+  ['Pike Push-ups','Handstand an der Wand'],
+  ['Clamshells (je Seite)','Fire Hydrants (je Seite)'],
+  ['Scheibenwischer mit angewinkelten Beinen','Russian Twists']
+];
 const MODES = {
   sets:{name:'SETS',desc:'Sätze & Wiederholungen, Pause dazwischen'},
   mobility:{name:'MOBILITY',desc:'Dehnen & Beweglichkeit'},
@@ -692,6 +745,10 @@ if(store.get('fa_defv',1)<6){ // neue Übungen für gerade Bauchmuskeln
   ABS_EXERCISES.forEach(d=>{if(!exercises.some(e=>e.name===d.name))exercises.push({...d,id:uid()})});
   store.set('fa_defv',6);store.set('fa_exercises',exercises);
 }
+if(store.get('fa_defv',1)<7){ // Klassiker & Reha-Basics
+  BASIC_EXERCISES.forEach(d=>{const x=exercises.find(e=>e.name===d.name);if(!x)exercises.push({...d,id:uid()});else if(d.reha)x.reha=true});
+  store.set('fa_defv',7);store.set('fa_exercises',exercises);
+}
 exercises.forEach(e=>{if(e.core===undefined&&CORE_MAP[e.name]){e.core=CORE_MAP[e.name]}});
 const VALID_EQ=EQUIP.map(q=>q.id);
 exercises=exercises.filter(e=>(e.equip||[]).every(q=>VALID_EQ.includes(q)));store.set('fa_exercises',exercises);
@@ -709,6 +766,7 @@ const fmtInt=s=>s%60===0?(s/60)+' min':s<60?s+' s':fmt(s)+' min';
 const emomRounds=c=>Math.max(1,Math.floor(c.minutes*60/c.emomInt));
 const zTotal=c=>c.zRounds*(c.exCount*c.zWork+(c.exCount-1)*c.zChange)+(c.zRounds-1)*c.zRest;
 const tabTotal=c=>c.tabRounds*c.tabWork+(c.tabRounds-1)*c.tabRest;
+const SET_RESTS=[30,60,120]; // wählbare Satzpausen
 const SET_WORK=40; // geschätzte Dauer eines Satzes (s)
 const setRests=(n,c)=>c.setOrder==='round'?c.setCount-1:n*c.setCount-1;
 const setsTotal=(n,c)=>n*c.setCount*SET_WORK+Math.max(0,setRests(n,c))*c.setRest;
@@ -788,11 +846,12 @@ function renderCreate(){
       <div class="muted small" style="margin:8px 0 0">Erst lockernde Bewegungen, dann Dehnungen zum Halten${''}. Ab 10 min endet die Einheit mit ruhiger Bauchatmung.</div>`;
   }else if(config.mode==='sets'){
     const row=(lbl,id,sid)=>`<div class="trow"><div class="row between"><span class="muted">${lbl}</span><span class="val" id="${id}"></span></div>${sliderHTML(sid)}</div>`;
-    $('#timeBox').innerHTML=row('Sätze pro Übung','lblSC','slSC')+row('Pause zwischen den Sätzen','lblSR','slSR')+
-      `<div class="chips" style="margin-bottom:12px">${[30,45,60,90,120].map(n=>`<button class="chip sm" data-sr="${n}">${fmtInt(n)}</button>`).join('')}</div>
-       <div style="margin:4px 0 8px">Reihenfolge</div><div class="seg" id="setOrd">${Object.entries(ORDER_NAME).map(([k,l])=>`<button data-o="${k}" class="${(config.setOrder||'ex')===k?'on':''}">${l}</button>`).join('')}</div>
-       <div class="muted small" id="lblSO" style="margin:8px 0 0"></div>
-       <div class="muted small" id="lblST" style="margin:8px 0 0"></div>`;
+    $('#timeBox').innerHTML=row('Sätze pro Übung','lblSC','slSC')+
+      `<div class="tblock"><div class="row between"><span class="muted">Pause zwischen den Sätzen</span><span class="val" id="lblSR"></span></div>${sliderHTML('slSR')}
+       <div class="chips" style="margin-top:12px">${SET_RESTS.map(n=>`<button class="chip sm" data-sr="${n}">${n<60?n+' s':n/60+' min'}</button>`).join('')}</div></div>
+       <div class="tblock"><div class="tlbl">Reihenfolge</div><div class="seg" id="setOrd">${Object.entries(ORDER_NAME).map(([k,l])=>`<button data-o="${k}" class="${(config.setOrder||'ex')===k?'on':''}">${l}</button>`).join('')}</div>
+       <div class="muted small" id="lblSO" style="margin-top:10px"></div></div>
+       <div class="muted small" id="lblST" style="padding-top:12px"></div>`;
   }else if(config.mode==='zirkel'){
     const row=(lbl,id,sid)=>`<div class="trow"><div class="row between"><span class="muted">${lbl}</span><span class="val" id="${id}"></span></div>${sliderHTML(sid)}</div>`;
     $('#timeBox').innerHTML=row('Stationen (Übungen)','lblZS','slZS')+row('Arbeit pro Station','lblZW','slZW')+row('Wechselzeit','lblZC','slZC')+row('Durchgänge','lblZR','slZR')+row('Pause zwischen Durchgängen','lblZP','slZP')+
@@ -859,7 +918,8 @@ function updateCreate(){
   $$('[data-zp]').forEach(c=>{const p=ZIRKEL_PRESETS[+c.dataset.zp];c.classList.toggle('on',p.w===config.zWork&&p.c===config.zChange&&p.r===config.zRounds&&p.p===config.zRest)});
   set('lblTT','Gesamtdauer ≈ '+fmt(tabTotal(config))+' min');
   set('lblMob',config.mobMinutes+'<small> min</small>');$$('[data-mob]').forEach(c=>c.classList.toggle('on',+c.dataset.mob===config.mobMinutes));
-  set('lblSC',config.setCount+'<small> ×</small>');set('lblSR',fmtInt(config.setRest));
+  set('lblSC',config.setCount+'<small> ×</small>');
+  set('lblSR',fmtInt(config.setRest).replace(/ (s|min)$/,'<small> $1</small>'));
   $$('[data-sr]').forEach(c=>c.classList.toggle('on',+c.dataset.sr===config.setRest));
   set('lblSO',config.setOrder==='round'?'Alle Übungen nacheinander, dann Pause und die nächste Runde. Schneller, aber anstrengender.':'Erst alle Sätze einer Übung, dann die nächste. Klassisch wie im Krafttraining.');
   { const n=config.timerOnly?1:config.exCount; set('lblST',`Dauer ≈ ${Math.max(1,Math.round(setsTotal(n,config)/60))} min (geschätzt, du bestimmst das Tempo)`) }
@@ -881,7 +941,7 @@ function updateCreate(){
 /* ===== Generator ===== */
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const needs=e=>e.equip||[];
-const usable=e=>needs(e).every(q=>config.equip.includes(q))&&!(e.hard&&config.level==='anf');
+const usable=e=>needs(e).every(q=>config.equip.includes(q))&&!(e.hard&&config.level==='anf')&&!(e.reha&&config.level!=='anf');
 const eqName=id=>EQUIP.find(q=>q.id===id)?.name||id;
 /* Nur Übungen, für die die Hilfsmittel da sind. Übungen mit den gewählten Hilfsmitteln kommen zuerst. */
 function poolFor(r){
@@ -903,11 +963,11 @@ function diversify(pool,key){
 }
 /* Bewegungsmuster: verhindert z. B. drei Liegestütz-Varianten, wenn es Alternativen gibt */
 const FAMILIES=[[/liegestütz|push-up/i,'push'],[/presse|press(?!\w)|floor press/i,'press'],[/pullover/i,'pullover'],
-  [/kniebeuge|squat|wandsitzen|thruster/i,'squat'],[/ausfallschritt|lunge|split|step-up/i,'lunge'],[/kreuzheben|deadlift|good morning|swing/i,'hinge'],
-  [/bridge|hip thrust|donkey|fire hydrant|clamshell|monster/i,'glute'],[/wadenheben/i,'calf'],
+  [/kniebeuge|squat|wandsitzen|thruster|aufstehen vom stuhl/i,'squat'],[/ausfallschritt|lunge|split|step-up/i,'lunge'],[/kreuzheben|deadlift|good morning|swing/i,'hinge'],
+  [/bridge|hip thrust|donkey|fire hydrant|clamshell|monster|seitlage/i,'glute'],[/wadenheben/i,'calf'],
   [/rudern|row|latzug|pull-apart|face pull|high pull/i,'pull'],[/superman|snow angel|y-t-w|swimmer|cobra/i,'backext'],
   [/schulterdrücken|überkopf|handstand|pike/i,'overhead'],[/seitheben|armkreisen|halo/i,'delt'],[/curl/i,'biceps'],[/trizeps|dips/i,'triceps'],
-  [/seilspringen/i,'rope'],[/jacks|hampel/i,'jacks'],[/sprung|jump|hops/i,'jump'],[/skipping|anfersen|fast feet|laufen|shuffle/i,'run'],[/burpee|sprawl|squat thrust/i,'burpee']];
+  [/seilspringen/i,'rope'],[/jacks|hampel/i,'jacks'],[/sprung|jump|hops/i,'jump'],[/skipping|anfersen|fast feet|laufen|shuffle|schattenbox/i,'run'],[/burpee|sprawl|squat thrust/i,'burpee']];
 function family(e){for(const [re,k] of FAMILIES)if(re.test(e.name))return k;return 'n:'+e.name}
 const patternKey=r=>r==='bauch'?(e=>e.core||family(e)):r==='core'?(e=>e.stab||family(e)):family;
 function quotas(k,n){return Array.from({length:k},(_,i)=>Math.floor(n/k)+(i<n%k?1:0))}
@@ -1058,7 +1118,7 @@ const norm=t=>String(t).toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').repl
 function hay(e){
   const f=family(e);
   return norm([e.name,...e.regions.map(regName),...needs(e).map(eqName),needs(e).length?'':'ohne gerät körpergewicht frei',
-    e.core?CORE_TYPES[e.core]:'',e.stab?STAB_TYPES[e.stab]:'',SYN[f]||'',e.hard?'anspruchsvoll schwer':''].join(' '));
+    e.core?CORE_TYPES[e.core]:'',e.stab?STAB_TYPES[e.stab]:'',SYN[f]||'',e.hard?'anspruchsvoll schwer':'',e.reha?'reha leicht anfänger einstieg sanft':''].join(' '));
 }
 function renderSearch(){
   const q=norm($('#exSearch').value).trim(),words=q.split(/\s+/).filter(Boolean);
@@ -1067,7 +1127,7 @@ function renderSearch(){
   list.sort((a,b)=>{const an=words.every(w=>norm(a.name).includes(w)),bn=words.every(w=>norm(b.name).includes(w));return (bn-an)||a.name.localeCompare(b.name,'de')});
   $('#exResults').innerHTML=`<button class="btn ghost" id="btnNewEx" style="margin-bottom:8px">＋ Eigene Übung erstellen${words.length?` „${esc($('#exSearch').value.trim())}“`:''}</button><div class="rcount">${list.length} Übung${list.length===1?'':'en'}${words.length?' passend':' – tippe, um zu filtern'}</div>`+
     (list.length?`<div class="card" style="padding:4px 14px"><ul class="exlist" id="resUl">${list.map(e=>exRow({name:e.name,
-      sub:`<span class="rtags">${e.regions.map(r=>`<span class="tag">${regName(r)}</span>`).join('')}${needs(e).map(q=>`<span class="tag" style="color:var(--warn)">${eqName(q)}</span>`).join('')}</span>`,
+      sub:`<span class="rtags">${e.reha?'<span class="tag" style="color:var(--accent);border-color:var(--accent)">Reha</span>':''}${e.regions.map(r=>`<span class="tag">${regName(r)}</span>`).join('')}${needs(e).map(q=>`<span class="tag" style="color:var(--warn)">${eqName(q)}</span>`).join('')}</span>`,
       desc:e.desc,extra:inPlan.has(e.id)?`<button class="addbtn done" disabled aria-label="Bereits im Training">✓</button>`:`<button class="addbtn" data-add="${e.id}" aria-label="Hinzufügen">+</button>`})).join('')}</ul></div>`
       :'<div class="empty">Keine passende Übung – erstelle sie oben als eigene Übung.</div>');
   const ul=$('#resUl');if(ul)bindDesc(ul);
@@ -1144,8 +1204,9 @@ function swapItem(idx){
 }
 /* Übungs-Zeile mit aufklappbarer Erklärung (antippen = auf/zu) */
 const regName=id=>REGIONS.find(r=>r.id===id)?.name||'';
-function exRow({num,name,sub,right,desc,extra=''}){
-  return `<li class="exi${desc?' hasdesc':''}"><div class="exline">${num!=null?`<span class="num">${num}</span>`:''}<span class="name">${esc(name)}${sub?`<small>${sub}</small>`:''}</span>${right?`<span class="reps">${right}</span>`:''}${extra}</div>${desc?`<div class="desc">${esc(desc)}</div>`:''}</li>`;
+function exRow({num,name,sub,right,desc,extra='',more=''}){
+  const hd=desc||more;
+  return `<li class="exi${hd?' hasdesc':''}"><div class="exline">${num!=null?`<span class="num">${num}</span>`:''}<span class="name">${esc(name)}${sub?`<small>${sub}</small>`:''}</span>${right?`<span class="reps">${right}</span>`:''}${extra}</div>${hd?`<div class="desc">${esc(desc||'')}${more}</div>`:''}</li>`;
 }
 function bindDesc(root){
   root.querySelectorAll('li.hasdesc').forEach(li=>li.onclick=e=>{if(e.target.closest('button'))return;li.classList.toggle('open')});
@@ -1160,11 +1221,11 @@ function renderPlan(){
     tabata:`${w.tabRounds} Runden × ${w.tabWork} s maximal / ${w.tabRest} s Pause, Übungen im Wechsel.`,
     mobility:`${w.items.length} Übungen: erst lockernde Bewegungen, dann Dehnungen mit ${w.mobHold} s Haltezeit, je ${MOB_GAP} s zum Wechseln. Tippe auf eine Übung für die Ausführung.`,
     sets:`${w.items.length} Übungen, je ${w.setCount} Sätze, ${fmtInt(w.setRest)} Pause. ${w.setOrder==='round'?'Im Wechsel: alle Übungen nacheinander, dann Pause.':'Übung für Übung: erst alle Sätze, dann die nächste Übung.'} Nach jedem Satz tippst du auf „Satz fertig“.`}[w.mode];
-  $('#planDesc').textContent=reg+(w.mode==='mobility'?'. ':' · '+LEVELS[w.level].name+'. ')+desc;
+  $('#planDesc').textContent=reg+(w.mode==='mobility'?'. ':' · '+LEVELS[w.level].name+'. ')+desc+(w.mode==='mobility'||w.timerOnly?'':' Tippe auf eine Übung, um sie zu steigern oder leichter zu machen.');
   const last=w.shared||(w.planId?history.find(h=>h.planId===w.planId):null),lx=(last&&last.exNotes)||{};
   $('#planLast').innerHTML=last?`<div class="lastres">${w.shared?'📨 Geteiltes Training':'↻ Letztes Mal'} (${new Date(last.date).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}): <b>${resText(last)}</b> in ${fmt(last.done)} min${last.note?`<br><span>📝 ${esc(last.note)}</span>`:''}</div>`:'';
   $('#planList').innerHTML=w.items.map((it,i)=>w.mode==='mobility'?exRow({num:i+1,name:it.ex.name,sub:(it.ex.dyn?'Lockern':it.ex===BREATH||it.ex.name===BREATH.name?'Entspannen':'Dehnen')+(it.reg&&it.reg!=='ganzkoerper'||it.ex.dyn?' · '+regName(it.reg):''),right:(()=>{const t=(it.dur||mobDur(it.ex,w))+' s'+(it.ex.side?' je Seite':'');return orderMode?`<button class="repbtn" data-rep-edit="${i}">${t} ✎</button>`:t})(),desc:it.ex.cue,
-    extra:orderMode?`<button class="iconbtn" data-up="${i}" aria-label="Nach oben" ${i===0?'disabled style="opacity:.3"':''}>↑</button><button class="iconbtn" data-down="${i}" aria-label="Nach unten" ${i===w.items.length-1?'disabled style="opacity:.3"':''}>↓</button><button class="iconbtn" data-rm="${i}" aria-label="Entfernen" style="color:var(--danger)">✕</button>`:`<button class="iconbtn" data-swap="${i}" aria-label="Übung tauschen">↻</button>`}):exRow({num:i+1,name:it.ex.name,sub:(lx[i]?`<b style="color:var(--accent)">${w.shared?'Notiz':'Zuletzt'}: ${esc(lx[i])}</b> · `:'')+regName(it.reg)+(it.reg==='bauch'&&it.ex.core?' · '+CORE_TYPES[it.ex.core]:'')+(it.reg==='core'&&it.ex.stab?' · '+STAB_TYPES[it.ex.stab]:'')+(needs(it.ex).length?' · '+needs(it.ex).map(eqName).join(', '):''),right:(()=>{const t=w.mode==='mobility'?(it.dur||mobDur(it.ex,w))+' s'+(it.ex.side?' je Seite':''):w.mode==='tabata'?(it.dur?it.dur+' s':'max.'):w.mode==='zirkel'?(it.dur||w.zWork)+' s':itemText(it);return orderMode?`<button class="repbtn" data-rep-edit="${i}">${t} ✎</button>`:t})(),desc:it.ex.desc,
+    extra:orderMode?`<button class="iconbtn" data-up="${i}" aria-label="Nach oben" ${i===0?'disabled style="opacity:.3"':''}>↑</button><button class="iconbtn" data-down="${i}" aria-label="Nach unten" ${i===w.items.length-1?'disabled style="opacity:.3"':''}>↓</button><button class="iconbtn" data-rm="${i}" aria-label="Entfernen" style="color:var(--danger)">✕</button>`:`<button class="iconbtn" data-swap="${i}" aria-label="Übung tauschen">↻</button>`}):exRow({num:i+1,more:w.timerOnly?'':stepHTML(i),name:it.ex.name,sub:(lx[i]?`<b style="color:var(--accent)">${w.shared?'Notiz':'Zuletzt'}: ${esc(lx[i])}</b> · `:'')+regName(it.reg)+(it.reg==='bauch'&&it.ex.core?' · '+CORE_TYPES[it.ex.core]:'')+(it.reg==='core'&&it.ex.stab?' · '+STAB_TYPES[it.ex.stab]:'')+(needs(it.ex).length?' · '+needs(it.ex).map(eqName).join(', '):''),right:(()=>{const t=w.mode==='mobility'?(it.dur||mobDur(it.ex,w))+' s'+(it.ex.side?' je Seite':''):w.mode==='tabata'?(it.dur?it.dur+' s':'max.'):w.mode==='zirkel'?(it.dur||w.zWork)+' s':itemText(it);return orderMode?`<button class="repbtn" data-rep-edit="${i}">${t} ✎</button>`:t})(),desc:it.ex.desc,
     extra:orderMode?`<button class="iconbtn" data-up="${i}" aria-label="Nach oben" ${i===0?'disabled style="opacity:.3"':''}>↑</button><button class="iconbtn" data-down="${i}" aria-label="Nach unten" ${i===w.items.length-1?'disabled style="opacity:.3"':''}>↓</button><button class="iconbtn" data-rm="${i}" aria-label="Entfernen" style="color:var(--danger)">✕</button>`
       :`<button class="iconbtn" data-swap="${i}" aria-label="Übung tauschen">↻</button>`})).join('');
   $$('[data-up]').forEach(b=>b.onclick=()=>moveItem(+b.dataset.up,-1));
@@ -1175,6 +1236,8 @@ function renderPlan(){
   $('#btnOrder').classList.toggle('on',orderMode);$('#btnOrder').textContent=orderMode?'✓ Fertig':'✎ Anpassen';
   bindDesc($('#planList'));
   $$('[data-swap]').forEach(b=>b.onclick=()=>swapItem(+b.dataset.swap));
+  bindSteppers($('#planList'),current,false);
+  if(stepOpen!=null){const li=$('#planList').children[stepOpen];if(li)li.classList.add('open');stepOpen=null}
   if(w.items.length<w.wanted)toast(`Nur ${w.items.length} passende Übungen vorhanden`);
   w.wanted=w.items.length;
   if($('.searchbox').classList.contains('open'))renderSearch();
@@ -1380,8 +1443,60 @@ function renderSets(st,t){
   const sI=st.item+1;
   $('#tRounds').innerHTML=st.type==='prep'?'':w.timerOnly?`Satz <b>${st.set}</b> / ${S}`:
     w.setOrder==='round'?`Runde <b>${st.set}</b> / ${S} · Übung ${sI} / ${n}`:`Übung <b>${sI}</b> / ${n} · Satz ${st.set} / ${S}`;
+  $('#tStep').style.display=w.timerOnly?'none':'';
   $('#tSetDone').textContent=rest.length?'✓ Satz fertig':'✓ Fertig – Training beenden';
 }
+
+/* ===== Steigern / Leichter: gleiche Übung, andere Intensität ===== */
+function chainOf(ex){const c=CHAINS.find(c=>c.includes(ex.name));if(!c)return null;const list=c.map(n=>exercises.find(e=>e.name===n)).filter(Boolean);const i=list.findIndex(e=>e.name===ex.name);return i<0?null:{list,i}}
+function stepLabel(it){const c=chainOf(it.ex);return c&&c.list.length>1?`Stufe ${c.i+1} von ${c.list.length}`:'Intensität'}
+function stepHTML(i){return `<div class="stepper"><button data-easier="${i}">▼ Leichter</button><span>${stepLabel(current.items[i])}</span><button data-harder="${i}">▲ Steigern</button></div>`}
+function changeIntensity(w,i,dir,live){
+  const it=w.items[i],c=chainOf(it.ex),j=c?c.i+dir:-1;
+  if(c&&j>=0&&j<c.list.length){
+    const e=c.list[j],old=it.ex.name;it.ex=e;
+    if(it.reps!=null)it.reps=repsFor(e,w);
+    return `${dir>0?'▲':'▼'} ${e.name}`+(old?'':'');
+  }
+  if(it.reps!=null){
+    const u=itemUnit(it),before=itemText(it);
+    if(u==='sek')it.reps=Math.max(10,it.reps+(dir>0?5:-5));
+    else it.reps=Math.max(3,dir>0?Math.max(it.reps+1,Math.round(it.reps*1.2)):Math.min(it.reps-1,Math.round(it.reps*.8)));
+    return `${dir>0?'▲':'▼'} ${before} → ${itemText(it)}`;
+  }
+  if(w.mode==='zirkel'&&!live){const base=it.dur||w.zWork;it.dur=Math.max(10,base+(dir>0?5:-5));return `${dir>0?'▲':'▼'} ${base} s → ${it.dur} s`}
+  return dir>0?'Höchste Stufe – mach die Übung langsamer oder sauberer':'Leichteste Stufe – mach kleinere Bewegungen oder Pausen';
+}
+let stepOpen=null;
+function bindSteppers(root,w,live){
+  root.querySelectorAll('[data-harder],[data-easier]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();const i=+(b.dataset.harder??b.dataset.easier),dir=b.dataset.harder!=null?1:-1;
+    const msg=changeIntensity(w,i,dir,live);toast(msg);
+    if(live)afterLiveChange(i);else{buildPhases(current);stepOpen=i;renderPlan()}
+  });
+}
+function afterLiveChange(i){
+  if(!run)return;const w=run.w,it=w.items[i];
+  if(run.sets){const timed=itemUnit(it)==='sek'&&it.reps;
+    run.steps.forEach((st,k)=>{if(k>=run.idx&&st.type==='work'&&st.item===i){
+      if(k===run.idx){const was=!st.open;if(timed&&!was){run.t0=elapsed()}cancelAudio();run.sched=null}
+      st.open=!timed;st.dur=timed?it.reps:0}});
+    scheduleSets()}
+  run.descItem=null;
+  if(w.mode==='amrap'){renderAmrapList(i)}
+  run.sets?tickSets():tick();
+}
+$('#tEasier').onclick=()=>liveStep(-1);$('#tHarder').onclick=()=>liveStep(1);
+function liveStep(dir){
+  if(!run||run.done)return;const i=run.sets?curStep().item:run.phases[run.phase]?.item;if(i==null)return;
+  toast(changeIntensity(run.w,i,dir,true));afterLiveChange(i);
+}
+function renderAmrapList(openIdx){
+  const w=run.w;$('#tListUl').innerHTML=w.items.map((it,i)=>exRow({num:i+1,name:it.ex.name,right:itemText(it),desc:it.ex.desc,more:`<div class="stepper"><button data-easier="${i}">▼ Leichter</button><span>${stepLabel(it)}</span><button data-harder="${i}">▲ Steigern</button></div>`})).join('');
+  bindDesc($('#tListUl'));bindSteppers($('#tListUl'),w,true);
+  if(openIdx!=null){const li=$('#tListUl').children[openIdx];if(li)li.classList.add('open')}
+}
+
 $('#tSetDone').onclick=()=>{if(!run||!run.sets||run.done||run.paused)return;const st=curStep();if(st.type!=='work')return;ensureAudio();nextStep(true)};
 
 $('#btnStart').onclick=()=>startRun(current);
@@ -1402,7 +1517,7 @@ function startRun(w){
   $('#tSingle').style.display=isA?'none':'block';
   $('#tList').style.display=isA&&!to?'block':'none';
   $('#tCounter').style.display=isA?'flex':'none';
-  if(isA){$('#tListUl').innerHTML=w.items.map((it,i)=>exRow({num:i+1,name:it.ex.name,right:itemText(it),desc:it.ex.desc})).join('');bindDesc($('#tListUl'))}
+  if(isA){if(!w.timerOnly)renderAmrapList();else{$('#tListUl').innerHTML=w.items.map((it,i)=>exRow({num:i+1,name:it.ex.name,right:itemText(it),desc:it.ex.desc})).join('');bindDesc($('#tListUl'))}}
   $('#tExDesc').classList.remove('on');
   $('#tRn').textContent='0';
   $('#tPause').textContent='⏸ Pause';
@@ -1465,6 +1580,7 @@ function render(p,rem,t){
   $('#tEx').textContent=exn+(it.ex.desc&&!isStretchMode(w)?' ⓘ':'');$('#tReps').textContent=reps;
   if(run.descItem!==p.item){run.descItem=p.item;$('#tExDesc').textContent=it.ex.desc||'';}
   if(!it.ex.desc)$('#tExDesc').classList.remove('on');$('#tNext').textContent=next;$('#tRounds').innerHTML=rounds;
+  $('#tStep').style.display=(!w.timerOnly&&!isStretchMode(w))?'':'none';
 }
 $('#tEx').onclick=$('#tExDesc').onclick=()=>{if($('#tExDesc').textContent&&run&&!isStretchMode(run.w))$('#tExDesc').classList.toggle('on')};
 $('#tPlus').onclick=()=>{if(!run||run.done)return;run.rounds++;$('#tRn').textContent=run.rounds;SIG.round()};
@@ -1727,7 +1843,7 @@ function renderExercises(){
   const list=exercises.filter(e=>(exFilter==='all'||e.regions.includes(exFilter)||needs(e).includes(exFilter)||(exFilter==='kg'&&!needs(e).length))&&(!words.length||(h=>words.every(w=>h.includes(w)))(hay(e)))).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   $('#exGroups').innerHTML=`<div class="chips" style="margin-top:14px"><button class="chip sm ${exFilter==='all'?'on':''}" data-f="all">Alle (${exercises.length})</button>${REGIONS.map(r=>`<button class="chip sm ${exFilter===r.id?'on':''}" data-f="${r.id}">${r.name} (${cnt(r.id)})</button>`).join('')}</div>
     <div class="chips" style="margin-top:8px"><button class="chip sm ${exFilter==='kg'?'on':''}" data-f="kg">Körpergewicht (${exercises.filter(e=>!needs(e).length).length})</button>${EQUIP.map(q=>`<button class="chip sm ${exFilter===q.id?'on':''}" data-f="${q.id}">${q.name} (${exercises.filter(e=>needs(e).includes(q.id)).length})</button>`).join('')}</div>
-    <div class="card" style="margin-top:12px"><ul class="exlist" id="exUl">${list.length?list.map(e=>exRow({name:e.name,sub:`<span class="rtags">${e.regions.map(id=>`<span class="tag">${regName(id)}</span>`).join('')}${needs(e).map(q=>`<span class="tag" style="color:var(--warn)">${eqName(q)}</span>`).join('')}${e.core&&CORE_TYPES[e.core]?`<span class="tag" style="color:var(--rest)">${CORE_TYPES[e.core]}</span>`:''}${e.stab&&STAB_TYPES[e.stab]&&e.regions.includes('core')?`<span class="tag" style="color:#6A4FB3">${STAB_TYPES[e.stab]}</span>`:''}${e.hard?'<span class="tag" style="color:#B3261E">anspruchsvoll</span>':''}</span>`,
+    <div class="card" style="margin-top:12px"><ul class="exlist" id="exUl">${list.length?list.map(e=>exRow({name:e.name,sub:`<span class="rtags">${e.reha?'<span class="tag" style="color:var(--accent);border-color:var(--accent)">Reha</span>':''}${e.regions.map(id=>`<span class="tag">${regName(id)}</span>`).join('')}${needs(e).map(q=>`<span class="tag" style="color:var(--warn)">${eqName(q)}</span>`).join('')}${e.core&&CORE_TYPES[e.core]?`<span class="tag" style="color:var(--rest)">${CORE_TYPES[e.core]}</span>`:''}${e.stab&&STAB_TYPES[e.stab]&&e.regions.includes('core')?`<span class="tag" style="color:#6A4FB3">${STAB_TYPES[e.stab]}</span>`:''}${e.hard?'<span class="tag" style="color:#B3261E">anspruchsvoll</span>':''}</span>`,
       right:`<span class="muted small" style="font-weight:500">${repText(e,e.reps)}</span>`,desc:e.desc,extra:`<button class="iconbtn" data-edit="${e.id}" aria-label="Bearbeiten">✎</button><button class="iconbtn" data-dex="${e.id}" aria-label="Löschen">✕</button>`})).join(''):'<li class="muted small">Keine passende Übung – unten kannst du sie selbst anlegen.</li>'}</ul></div>
     <p class="muted small">${words.length?list.length+' Treffer · ':''}Tippe auf eine Übung, um die Erklärung zu sehen.</p>`;
   $$('[data-f]').forEach(b=>b.onclick=()=>{exFilter=b.dataset.f;renderExercises()});
@@ -2093,7 +2209,7 @@ $('#btnPasteShared').onclick=pasteShared;
 $('#exTabSearch').addEventListener('input',renderExercises);
 $('#exTabClear').onclick=()=>{$('#exTabSearch').value='';renderExercises()};
 /* ===== Updates: neue Version erkennen und automatisch neu laden ===== */
-const APP_VERSION='v49';
+const APP_VERSION='v53';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
