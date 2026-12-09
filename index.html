@@ -303,6 +303,14 @@ html[data-theme=dark] #timer.rest,html[data-theme=dark] #timer.cool{background:#
 #timer .tstep{display:flex;gap:10px;justify-content:center;margin-top:12px}
 #timer .tstep button{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600}
 #timer .stepper button{background:rgba(255,255,255,.14);color:#fff}
+/* ===== Gespeicherte Trainings ===== */
+.sticky .inner.planbar{display:flex;gap:8px;align-items:stretch}
+.planbar .btn{flex:1;width:auto;margin:0}
+.planacts{display:flex;gap:8px}
+.pbtn{width:64px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1}
+.pbtn b{font-size:19px;font-weight:400}
+.qrow.saved .qt b:before{content:"💾 ";font-size:13px}
+.lastres.plan{background:var(--soft);border-color:transparent}
 /* ===== Schnellstart ===== */
 .quick{margin:0 0 14px}
 .quick h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px;font-weight:600}
@@ -404,7 +412,7 @@ html[data-theme=dark] #onb .ob>img,html[data-theme=dark] .inst img{box-shadow:0 
   </div>
   <div class="coolhint" id="planCool"></div>
 </div>
-<div class="sticky"><div class="inner"><button class="btn primary" id="btnStart">▶ Training starten</button></div></div>
+<div class="sticky"><div class="inner planbar"><span class="planacts" id="planActs"><button class="pbtn" id="btnSavePlan" aria-label="Training speichern"><b>💾</b>Speichern</button><button class="pbtn" id="btnSendPlan" aria-label="Training senden"><b>📤</b>Senden</button></span><button class="btn primary" id="btnStart">▶ Starten</button></div></div>
 </section>
 
 <!-- ===== Cool-down ===== -->
@@ -755,6 +763,7 @@ const VALID_EQ=EQUIP.map(q=>q.id);
 exercises=exercises.filter(e=>(e.equip||[]).every(q=>VALID_EQ.includes(q)));store.set('fa_exercises',exercises);
 const DAYS90=120*864e5; // nur noch für Wochen-Synchronisierung; Verlauf wird nicht mehr automatisch gelöscht
 let history = store.get('fa_history',[]);
+let saved = store.get('fa_saved',[]); // gespeicherte Trainingspläne
 function pruneHistory(){} // Verlauf bleibt dauerhaft (seit v44)
 pruneHistory();
 config.equip=(config.equip||[]).filter(q=>VALID_EQ.includes(q));
@@ -1223,8 +1232,11 @@ function renderPlan(){
     mobility:`${w.items.length} Übungen: erst lockernde Bewegungen, dann Dehnungen mit ${w.mobHold} s Haltezeit, je ${MOB_GAP} s zum Wechseln. Tippe auf eine Übung für die Ausführung.`,
     sets:`${w.items.length} Übungen, je ${w.setCount} Sätze, ${fmtInt(w.setRest)} Pause. ${w.setOrder==='round'?'Im Wechsel: alle Übungen nacheinander, dann Pause.':'Übung für Übung: erst alle Sätze, dann die nächste Übung.'} Nach jedem Satz tippst du auf „Satz fertig“.`}[w.mode];
   $('#planDesc').textContent=reg+(w.mode==='mobility'?'. ':' · '+LEVELS[w.level].name+'. ')+desc+(w.mode==='mobility'||w.timerOnly?'':' Tippe auf eine Übung, um sie zu steigern oder leichter zu machen.');
-  const last=w.shared||(w.planId?history.find(h=>h.planId===w.planId):null),lx=(last&&last.exNotes)||{};
-  $('#planLast').innerHTML=last?`<div class="lastres">${w.shared?'📨 Geteiltes Training':'↻ Letztes Mal'} (${new Date(last.date).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}): <b>${resText(last)}</b> in ${fmt(last.done)} min${last.note?`<br><span>📝 ${esc(last.note)}</span>`:''}</div>`:'';
+  const last=(w.shared&&!w.shared.isPlan?w.shared:null)||(w.planId?history.find(h=>h.planId===w.planId):null),lx=(last&&last.exNotes)||{};
+  const sp=w.savedId?saved.find(x=>x.id===w.savedId):null,pn=w.planNote||(sp&&sp.note)||'';
+  $('#planLast').innerHTML=(w.planName||pn)?`<div class="lastres plan">${w.planName?`<b>${esc(w.planName)}</b>`:''}${w.fromShare?' · 📨 erhalten':sp?' · 💾 gespeichert':''}${pn?`<br><span>📝 ${esc(pn)}</span>`:''}</div>`:'';
+  if(w.shared&&w.shared.isPlan){}else $('#planLast').innerHTML+=last?`<div class="lastres">${w.shared?'📨 Geteiltes Training':'↻ Letztes Mal'} (${new Date(last.date).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}): <b>${resText(last)}</b> in ${fmt(last.done)} min${last.note?`<br><span>📝 ${esc(last.note)}</span>`:''}</div>`:'';
+  $('#planActs').style.display=w.timerOnly?'none':'flex';
   $('#planList').innerHTML=w.items.map((it,i)=>w.mode==='mobility'?exRow({num:i+1,name:it.ex.name,sub:(it.ex.dyn?'Lockern':it.ex===BREATH||it.ex.name===BREATH.name?'Entspannen':'Dehnen')+(it.reg&&it.reg!=='ganzkoerper'||it.ex.dyn?' · '+regName(it.reg):''),right:(()=>{const t=(it.dur||mobDur(it.ex,w))+' s'+(it.ex.side?' je Seite':'');return orderMode?`<button class="repbtn" data-rep-edit="${i}">${t} ✎</button>`:t})(),desc:it.ex.cue,
     extra:orderMode?`<button class="iconbtn" data-up="${i}" aria-label="Nach oben" ${i===0?'disabled style="opacity:.3"':''}>↑</button><button class="iconbtn" data-down="${i}" aria-label="Nach unten" ${i===w.items.length-1?'disabled style="opacity:.3"':''}>↓</button><button class="iconbtn" data-rm="${i}" aria-label="Entfernen" style="color:var(--danger)">✕</button>`:`<button class="iconbtn" data-swap="${i}" aria-label="Übung tauschen">↻</button>`}):exRow({num:i+1,more:w.timerOnly?'':stepHTML(i),name:it.ex.name,sub:(lx[i]?`<b style="color:var(--accent)">${w.shared?'Notiz':'Zuletzt'}: ${esc(lx[i])}</b> · `:'')+regName(it.reg)+(it.reg==='bauch'&&it.ex.core?' · '+CORE_TYPES[it.ex.core]:'')+(it.reg==='core'&&it.ex.stab?' · '+STAB_TYPES[it.ex.stab]:'')+(needs(it.ex).length?' · '+needs(it.ex).map(eqName).join(', '):''),right:(()=>{const t=w.mode==='mobility'?(it.dur||mobDur(it.ex,w))+' s'+(it.ex.side?' je Seite':''):w.mode==='tabata'?(it.dur?it.dur+' s':'max.'):w.mode==='zirkel'?(it.dur||w.zWork)+' s':itemText(it);return orderMode?`<button class="repbtn" data-rep-edit="${i}">${t} ✎</button>`:t})(),desc:it.ex.desc,
     extra:orderMode?`<button class="iconbtn" data-up="${i}" aria-label="Nach oben" ${i===0?'disabled style="opacity:.3"':''}>↑</button><button class="iconbtn" data-down="${i}" aria-label="Nach unten" ${i===w.items.length-1?'disabled style="opacity:.3"':''}>↓</button><button class="iconbtn" data-rm="${i}" aria-label="Entfernen" style="color:var(--danger)">✕</button>`
@@ -1730,7 +1742,7 @@ function shareLink(h){
   // Kompakt: nur Name, Wdh., Region (+ 's' für Sekunden) je Übung → kurzer Link, den Nachrichten-Apps vollständig erkennen
   const d=[2,PLAN_KEYS.map(k=>p[k]??0),p.regions||[],p.timerOnly?1:0,
     p.items.map(it=>{const a=[it.name,it.reps||0,it.reg||'',it.unit==='sek'?'s':''];if(it.dur)a.push(it.dur);return a}),
-    h.note||'',h.exNotes||{},h.date,h.rounds,h.ofRounds||0,h.done,h.complete?1:0];
+    h.note||'',h.exNotes||{},h.date,h.rounds,h.ofRounds||0,h.done,h.complete?1:0,h.planName||'',h.isPlan?1:0];
   return location.origin+location.pathname+'#w'+b64e(JSON.stringify(d));
 }
 async function shareEntry(id){
@@ -1751,7 +1763,7 @@ function decodeShared(str){
     const a=JSON.parse(b64d(m[1]));if(!Array.isArray(a)||a[0]!==2)throw 0;
     const plan={};PLAN_KEYS.forEach((k,i)=>plan[k]=a[1][i]);plan.regions=a[2];plan.timerOnly=!!a[3];
     plan.items=a[4].map(([name,reps,reg,u,dur])=>({name,reps:reps||null,reg,unit:u==='s'?'sek':'wdh',dur:dur||null}));
-    return {plan,note:a[5],exNotes:a[6],date:a[7],mode:plan.mode,rounds:a[8],ofRounds:a[9]||null,done:a[10],complete:!!a[11]};
+    return {plan,note:a[5],exNotes:a[6],date:a[7],mode:plan.mode,rounds:a[8],ofRounds:a[9]||null,done:a[10],complete:!!a[11],planName:a[12]||'',isPlan:!!a[13]};
   }
   m=str.match(/#t=([\w-]+)/);if(m)return JSON.parse(b64d(m[1])); // ältere, lange Links
   throw 0;
@@ -1765,7 +1777,8 @@ function openSharedData(d){
   }
   const w={...p,regions:[...(p.regions||[])],id:uid(),planId:null,
     items:p.items.map(it=>({ex:(p.mode==='mobility'&&mobFind(it.name))||(it.id&&exercises.find(e=>e.id===it.id))||exercises.find(e=>e.name===it.name)||{id:'shared-'+uid(),name:it.name,unit:it.unit||'wdh',desc:it.desc||'',equip:it.equip||[],regions:[it.reg]},reg:it.reg,reps:it.reps,unit:it.unit||undefined,dur:it.dur||undefined}))};
-  w.shared={date:d.date,mode:d.mode,rounds:d.rounds,ofRounds:d.ofRounds,done:d.done,note:d.note,exNotes:d.exNotes||{}};
+  if(d.isPlan){w.planName=d.planName||'';w.planNote=d.note||'';w.fromShare=true;w.shared={isPlan:true}}
+  else w.shared={date:d.date,mode:d.mode,rounds:d.rounds,ofRounds:d.ofRounds,done:d.done,note:d.note,exNotes:d.exNotes||{}};
   w.wanted=w.items.length;w.cool=w.mode==='mobility'?[]:pickStretches(w.regions.length?w.regions:['ganzkoerper']);
   buildPhases(w);current=w;orderMode=false;renderPlan();show('v-plan');
 }
@@ -2056,6 +2069,58 @@ function showA2HS(os){
 $('#btnA2HS').onclick=()=>showA2HS(isIOS()||!/Android/.test(navigator.userAgent)?'ios':'and');
 
 
+
+/* ===== Trainings speichern & senden (ohne Durchführung) ===== */
+function defaultPlanName(w){const r=(w.regions||[]).map(regName).filter(Boolean).join(' + ');return `${MODES[w.mode].name}${r?' · '+r:''}`}
+function openSaved(id,start){
+  const t=saved.find(x=>x.id===id);if(!t)return;
+  repeatWorkout({plan:t.plan,planId:t.id,id:t.id});
+  current.savedId=t.id;current.planName=t.name;current.planNote=t.note||'';
+  if(start){startRun(current);return}
+  renderPlan();
+}
+function savePlanDialog(){
+  const w=current;if(!w)return;
+  const ex=w.savedId?saved.find(x=>x.id===w.savedId):null;
+  modal(`<div class="notebox"><h3>Training speichern</h3><p class="nmeta">Später starten oder an Patienten senden.</p>
+    <label for="spName">Name</label><input class="nf" id="spName" value="${esc(w.planName||(ex&&ex.name)||defaultPlanName(w))}" maxlength="60">
+    <label for="spNote">Hinweis (optional)</label><textarea class="nf" id="spNote" rows="3" placeholder="z. B. 3× pro Woche, langsam ausführen, bei Schmerzen abbrechen">${esc(w.planNote||(ex&&ex.note)||'')}</textarea></div>
+    <button class="btn primary" data-a="save">${ex?'Änderungen speichern':'Speichern'}</button>
+    ${ex?'<button class="btn ghost" data-a="new">Als neues Training speichern</button><button class="btn danger" data-a="del">Gespeichertes Training löschen</button>':''}
+    <button class="btn ghost" data-a="x">Abbrechen</button>`,a=>{
+      if(a==='x')return;
+      if(a==='del'){saved=saved.filter(x=>x.id!==ex.id);store.set('fa_saved',saved);delete w.savedId;w.planName='';w.planNote='';toast('Gelöscht');renderPlan();return}
+      const name=($('#spName').value.trim()||defaultPlanName(w)).slice(0,60),note=$('#spNote').value.trim();
+      const plan=snapshot(w);
+      if(ex&&a==='save'){Object.assign(ex,{name,note,plan,updated:new Date().toISOString()});saved=[ex,...saved.filter(x=>x!==ex)]}
+      else{const t={id:uid(),name,note,plan,created:new Date().toISOString()};saved.unshift(t);w.savedId=t.id}
+      w.planName=name;w.planNote=note;store.set('fa_saved',saved);toast('Training gespeichert');renderPlan();
+  });
+}
+function planShareText(w,name,note){
+  const L=[`💪 ${name}`,`${MODES[w.mode].name} · ${timeText(w)}`];
+  if(w.regions&&w.regions.length)L.push(`Regionen: ${w.regions.map(regName).join(', ')}`);
+  L.push('');L.push('Übungen:');
+  w.items.forEach((it,i)=>L.push(`${i+1}. ${it.ex.name}${w.mode==='sets'?` (${w.setCount} × ${itemText(it)})`:w.mode==='mobility'?` (${it.dur||mobDur(it.ex,w)} s${it.ex.side?' je Seite':''})`:it.reps?` (${itemText(it)})`:it.dur?` (${it.dur} s)`:''}`));
+  if(note){L.push('');L.push('📝 '+note)}
+  return L.join('\n');
+}
+async function sendPlan(){
+  const w=current;if(!w)return;
+  const sp=w.savedId?saved.find(x=>x.id===w.savedId):null;
+  const name=w.planName||(sp&&sp.name)||defaultPlanName(w),note=w.planNote||(sp&&sp.note)||'';
+  const h={plan:snapshot(w),note,exNotes:{},date:new Date().toISOString(),rounds:0,ofRounds:0,done:0,complete:0,planName:name,isPlan:1};
+  const url=location.protocol.startsWith('http')?shareLink(h):'';
+  const text=planShareText(w,name,note)+(url?'\n\n👉 Link antippen, um das Training in SteadyMove zu öffnen:':'');
+  try{if(navigator.share){await navigator.share(url?{title:name,text,url}:{title:name,text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const all=text+(url?'\n'+url:'');
+  modal(`<div class="notebox"><h3>Training senden</h3><p class="nmeta">Text kopieren und z. B. per WhatsApp oder Mail senden.</p>
+    <textarea class="nf" id="shTxt" rows="9" readonly>${esc(all)}</textarea></div>
+    <button class="btn primary" id="shCopy">Text kopieren</button><button class="btn ghost" data-a="ok">Schließen</button>`);
+  $('#shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(all);toast('Kopiert')}catch(e){$('#shTxt').select();toast('Text markiert – jetzt kopieren')}};
+}
+$('#btnSavePlan').onclick=savePlanDialog;$('#btnSendPlan').onclick=sendPlan;
+
 /* ===== Schnellstart: zuletzt genutzte Trainings & 5-Minuten-Einheiten ===== */
 function recentPlans(){
   const seen=new Set(),out=[];
@@ -2067,12 +2132,17 @@ function planLabel(h){
   return {title:`${MODES[p.mode]?.name||''}${regs?' · '+regs:''}`,sub:`${fmt(h.done)} min · ${p.items.length} Übungen · ${new Date(h.date).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})}`};
 }
 function renderQuick(){
-  const r=recentPlans();
-  $('#quick').innerHTML=(r.length?`<h3>Nochmal trainieren</h3>${r.map(h=>{const l=planLabel(h);return `<div class="qrow" data-qopen="${h.id}"><div class="qt"><b>${esc(l.title)}</b><span>${esc(l.sub)}</span></div><button class="qplay" data-qgo="${h.id}" aria-label="Sofort starten">▶</button></div>`}).join('')}`:'')+
+  const r=recentPlans(),showAll=renderQuick.all;
+  const sv=showAll?saved:saved.slice(0,3);
+  const savedHTML=saved.length?`<h3>Meine Trainings</h3>${sv.map(t=>`<div class="qrow saved" data-sopen="${t.id}"><div class="qt"><b>${esc(t.name)}</b><span>${esc(MODES[t.plan.mode]?.name||'')} · ${t.plan.items.length} Übungen${t.note?' · '+esc(t.note):''}</span></div><button class="qplay" data-sgo="${t.id}" aria-label="Sofort starten">▶</button></div>`).join('')}${saved.length>3?`<button class="linkbtn" id="savedAll" style="margin:-2px 0 10px">${showAll?'Weniger anzeigen':`Alle ${saved.length} anzeigen`}</button>`:''}`:'';
+  $('#quick').innerHTML=savedHTML+(r.length?`<h3>Nochmal trainieren</h3>${r.map(h=>{const l=planLabel(h);return `<div class="qrow" data-qopen="${h.id}"><div class="qt"><b>${esc(l.title)}</b><span>${esc(l.sub)}</span></div><button class="qplay" data-qgo="${h.id}" aria-label="Sofort starten">▶</button></div>`}).join('')}`:'')+
     `<div class="qfast"><button data-qf="kraft">⚡ 5 Minuten Kraft<small>Ganzkörper, ohne Geräte</small></button><button data-qf="mob">🧘 5 Minuten Mobility<small>Lockern &amp; dehnen</small></button></div>`;
   $$('[data-qopen]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-qgo]'))return;const h=history.find(x=>x.id===el.dataset.qopen);if(h){orderMode=false;repeatWorkout(h)}});
   $$('[data-qgo]').forEach(b=>b.onclick=()=>{const h=history.find(x=>x.id===b.dataset.qgo);if(!h)return;orderMode=false;repeatWorkout(h);if(current&&!current.timerOnly)startRun(current)});
   $$('[data-qf]').forEach(b=>b.onclick=()=>quickStart(b.dataset.qf));
+  $$('[data-sopen]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-sgo]'))return;orderMode=false;openSaved(el.dataset.sopen,false)});
+  $$('[data-sgo]').forEach(b=>b.onclick=()=>{orderMode=false;openSaved(b.dataset.sgo,true)});
+  if($('#savedAll'))$('#savedAll').onclick=()=>{renderQuick.all=!renderQuick.all;renderQuick()};
 }
 function quickStart(kind){
   const c={...config,timerOnly:false,equip:[]};
@@ -2120,7 +2190,7 @@ $('#btnOnbAgain').onclick=showOnboarding;
 $('#btnTest').onclick=()=>{ensureAudio();SIG.go();setTimeout(SIG.halfRound,900);setTimeout(SIG.tick,1700);setTimeout(SIG.half,2400);setTimeout(SIG.end,3700)};
 /* ===== Export / Import ===== */
 function exportData(){
-  return JSON.stringify({app:'steadymove',version:1,exportedAt:new Date().toISOString(),exercises,history,weeks,weekGoals,config,settings},null,1);
+  return JSON.stringify({app:'steadymove',version:1,exportedAt:new Date().toISOString(),exercises,history,saved,weeks,weekGoals,config,settings},null,1);
 }
 $('#btnExport').onclick=async()=>{
   store.set('fa_lastExport',Date.now());
@@ -2141,21 +2211,22 @@ $('#btnExport').onclick=async()=>{
 function importData(txt){
   let d;try{d=JSON.parse(txt)}catch(e){toast('Keine gültige Backup-Datei');return}
   if(!d||!['gymjongun','kaizenmove','steadymove'].includes(d.app)||!Array.isArray(d.exercises)||!Array.isArray(d.history)){toast('Keine gültige SteadyMove-Sicherung');return}
-  modal(`<h3>Daten importieren?</h3><p class="muted">Gefunden: ${d.exercises.length} Übungen, ${d.history.length} Trainings (Stand ${new Date(d.exportedAt).toLocaleDateString('de-DE')}).</p>
+  modal(`<h3>Daten importieren?</h3><p class="muted">Gefunden: ${d.exercises.length} Übungen, ${d.history.length} Trainings${d.saved&&d.saved.length?`, ${d.saved.length} gespeicherte Pläne`:''} (Stand ${new Date(d.exportedAt).toLocaleDateString('de-DE')}).</p>
     <button class="btn primary" data-a="merge">Zusammenführen</button>
     <p class="muted small" style="margin:4px 2px 0">Behält deine aktuellen Daten und ergänzt, was fehlt.</p>
     <button class="btn danger" data-a="replace">Alles ersetzen</button>
     <p class="muted small" style="margin:4px 2px 0">Löscht die Daten auf diesem Gerät und übernimmt die Sicherung.</p>
     <button class="btn ghost" data-a="x">Abbrechen</button>`,a=>{
       if(a==='replace'){
-        exercises=d.exercises;history=d.history;
+        exercises=d.exercises;history=d.history;if(Array.isArray(d.saved))saved=d.saved;
         if(d.config)config=Object.assign(config,d.config);if(d.settings)settings=Object.assign(settings,d.settings);
       }else if(a==='merge'){
         d.exercises.forEach(e=>{if(!exercises.some(x=>x.id===e.id||x.name===e.name))exercises.push(e)});
         d.history.forEach(h=>{if(!history.some(x=>x.id===h.id))history.push(h)});
+        (d.saved||[]).forEach(t=>{if(!saved.some(x=>x.id===t.id))saved.push(t)});
         history.sort((x,y)=>new Date(y.date)-new Date(x.date));
       }else return;
-      store.set('fa_exercises',exercises);store.set('fa_history',history);store.set('fa_config',config);store.set('fa_settings',settings);
+      store.set('fa_exercises',exercises);store.set('fa_history',history);store.set('fa_saved',saved);store.set('fa_config',config);store.set('fa_settings',settings);
       if(d.weeks)Object.entries(d.weeks).forEach(([k,v])=>{weeks[k]=Math.max(weeks[k]||0,v)});if(d.weekGoals)Object.entries(d.weekGoals).forEach(([k,v])=>{if(!weekGoals[k])weekGoals[k]=v});syncWeeks();renderWeek();
       renderCreate();renderSettings();toast('Import abgeschlossen');
   });
@@ -2210,7 +2281,7 @@ $('#btnPasteShared').onclick=pasteShared;
 $('#exTabSearch').addEventListener('input',renderExercises);
 $('#exTabClear').onclick=()=>{$('#exTabSearch').value='';renderExercises()};
 /* ===== Updates: neue Version erkennen und automatisch neu laden ===== */
-const APP_VERSION='v54';
+const APP_VERSION='v55';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
