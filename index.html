@@ -254,6 +254,8 @@ nav.tabs button.on{color:var(--accent)}
 .counter .plus{flex:1.4;height:56px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:17px}
 #timer .btn.ghost{background:rgba(255,255,255,.14);color:#FFFFFF}
 #timer .btn.danger{background:#FFFFFF;color:#B3261E}
+#timer .shortrest{display:none;width:100%;height:56px;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:18px;margin-top:12px;flex:none}
+#timer.canshort .shortrest{display:block}
 #timer .setdone{display:none;width:100%;height:72px;border-radius:18px;background:#B0D73D;color:#022347;font-weight:800;font-size:22px;margin-top:12px;flex:none}
 #timer.st.work.open .setdone{display:block}
 #timer.st .clock{font-size:min(22vw,104px)}
@@ -297,12 +299,13 @@ html[data-theme=dark] [style*="#6A4FB3"]{color:#B9A6F0!important}
 html[data-theme=dark] #timer.rest,html[data-theme=dark] #timer.cool{background:#011A36}
 
 /* ===== Steigern ===== */
-.stepper{display:flex;align-items:center;gap:8px;margin-top:10px}
-.stepper button{flex:1;white-space:nowrap;background:var(--soft);color:var(--accent);border-radius:10px;padding:9px 6px;font-weight:700;font-size:14px}
-.stepper span{flex:none;font-size:12px;color:var(--muted);text-align:center;min-width:64px;line-height:1.2}
+.hex .stepmark{display:block;color:var(--accent);font-size:13px;font-weight:600}
+.istep{display:flex;align-items:center;gap:8px;margin-top:10px}
+.istep button{flex:1;white-space:nowrap;background:var(--soft);color:var(--accent);border-radius:10px;padding:9px 6px;font-weight:700;font-size:14px}
+.istep span{flex:none;font-size:12px;color:var(--muted);text-align:center;min-width:64px;line-height:1.2}
 #timer .tstep{display:flex;gap:10px;justify-content:center;margin-top:12px}
 #timer .tstep button{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600}
-#timer .stepper button{background:rgba(255,255,255,.14);color:#fff}
+#timer .istep button{background:rgba(255,255,255,.14);color:#fff}
 /* ===== Gespeicherte Trainings ===== */
 .sticky .inner.planbar{display:flex;gap:8px;align-items:stretch}
 .planbar .btn{flex:1;width:auto;margin:0}
@@ -514,6 +517,7 @@ html[data-theme=dark] #onb .ob>img,html[data-theme=dark] .inst img{box-shadow:0 
     <button class="plus" id="tPlus">+1 Runde</button>
   </div>
   <button class="setdone" id="tSetDone">✓ Satz fertig</button>
+  <button class="shortrest" id="tShort">⏩ Pause −10 s</button>
   <div class="ctrls">
     <button class="btn ghost" id="tPause">⏸ Pause</button>
     <button class="btn danger" id="tStop">■ Beenden</button>
@@ -1457,14 +1461,49 @@ function renderSets(st,t){
   $('#tRounds').innerHTML=st.type==='prep'?'':w.timerOnly?`Satz <b>${st.set}</b> / ${S}`:
     w.setOrder==='round'?`Runde <b>${st.set}</b> / ${S} · Übung ${sI} / ${n}`:`Übung <b>${sI}</b> / ${n} · Satz ${st.set} / ${S}`;
   $('#tStep').style.display=w.timerOnly?'none':'';
+  updateShort();
   $('#tSetDone').textContent=rest.length?'✓ Satz fertig':'✓ Fertig – Training beenden';
+}
+
+
+/* ===== Pause verkürzen (−10 s) ===== */
+const SHORT_STEP=10;
+function restLeft(){
+  if(!run||run.done||run.paused)return 0;
+  const t=elapsed();
+  if(run.sets){const st=curStep();return st&&st.type==='rest'?run.t0+st.dur-t:0}
+  const p=run.phases[run.phase];return p&&p.type==='rest'&&p.dur>5?p.start+p.dur-t:0;
+}
+function updateShort(){$('#timer').classList.toggle('canshort',restLeft()>1.5)}
+$('#tShort').onclick=()=>{
+  const left=restLeft();if(left<=1.5)return;ensureAudio();
+  const d=Math.min(SHORT_STEP,left),end=left-d<=.3;
+  if(run.sets){
+    if(end){nextStep(true)}
+    else{curStep().dur-=d;cancelAudio();run.sched=null;scheduleSets();tickSets()}
+  }else{
+    run.startedAt-=d*1000;run.skipped=(run.skipped||0)+d;
+    scheduleAudio();tick();
+  }
+  toast(end?'Pause beendet':`Pause −${Math.round(d)} s`);
+};
+function itemLabel(it,w){return w.mode==='sets'?`${w.setCount} × ${itemText(it)}`:it.reps?itemText(it):it.dur?it.dur+' s':''}
+function stepNote(it,w){
+  const o=it.orig;if(!o)return '';
+  if(o.name===it.ex.name&&o.reps===it.reps&&(o.dur||null)===(it.dur||null))return '';
+  let dir=0;const c=chainOf(it.ex);
+  if(o.name!==it.ex.name&&c){const j=c.list.findIndex(e=>e.name===o.name);if(j>=0)dir=c.i>j?1:-1}
+  if(!dir)dir=((it.reps||it.dur||0)>(o.reps||o.dur||0))?1:-1;
+  const was=o.name!==it.ex.name?`${o.name}${o.text?' '+o.text:''}`:o.text;
+  return ` · ${dir>0?'▲ gesteigert':'▼ erleichtert'}${it.liveChanged?' im Training':''} (vorher ${was})`;
 }
 
 /* ===== Steigern / Leichter: gleiche Übung, andere Intensität ===== */
 function chainOf(ex){const c=CHAINS.find(c=>c.includes(ex.name));if(!c)return null;const list=c.map(n=>exercises.find(e=>e.name===n)).filter(Boolean);const i=list.findIndex(e=>e.name===ex.name);return i<0?null:{list,i}}
 function stepLabel(it){const c=chainOf(it.ex);return c&&c.list.length>1?`Stufe ${c.i+1} von ${c.list.length}`:'Intensität'}
-function stepHTML(i){return `<div class="stepper"><button data-easier="${i}">▼ Leichter</button><span>${stepLabel(current.items[i])}</span><button data-harder="${i}">▲ Steigern</button></div>`}
+function stepHTML(i){return `<div class="istep"><button data-easier="${i}">▼ Leichter</button><span>${stepLabel(current.items[i])}</span><button data-harder="${i}">▲ Steigern</button></div>`}
 function changeIntensity(w,i,dir,live){
+  const it0=w.items[i];if(!it0.orig)it0.orig={name:it0.ex.name,reps:it0.reps,dur:it0.dur||null,text:itemLabel(it0,w)};if(live)it0.liveChanged=true;
   const it=w.items[i],c=chainOf(it.ex),j=c?c.i+dir:-1;
   if(c&&j>=0&&j<c.list.length){
     const e=c.list[j],old=it.ex.name;it.ex=e;
@@ -1505,7 +1544,7 @@ function liveStep(dir){
   toast(changeIntensity(run.w,i,dir,true));afterLiveChange(i);
 }
 function renderAmrapList(openIdx){
-  const w=run.w;$('#tListUl').innerHTML=w.items.map((it,i)=>exRow({num:i+1,name:it.ex.name,right:itemText(it),desc:it.ex.desc,more:`<div class="stepper"><button data-easier="${i}">▼ Leichter</button><span>${stepLabel(it)}</span><button data-harder="${i}">▲ Steigern</button></div>`})).join('');
+  const w=run.w;$('#tListUl').innerHTML=w.items.map((it,i)=>exRow({num:i+1,name:it.ex.name,right:itemText(it),desc:it.ex.desc,more:`<div class="istep"><button data-easier="${i}">▼ Leichter</button><span>${stepLabel(it)}</span><button data-harder="${i}">▲ Steigern</button></div>`})).join('');
   bindDesc($('#tListUl'));bindSteppers($('#tListUl'),w,true);
   if(openIdx!=null){const li=$('#tListUl').children[openIdx];if(li)li.classList.add('open')}
 }
@@ -1594,6 +1633,7 @@ function render(p,rem,t){
   if(run.descItem!==p.item){run.descItem=p.item;$('#tExDesc').textContent=it.ex.desc||'';}
   if(!it.ex.desc)$('#tExDesc').classList.remove('on');$('#tNext').textContent=next;$('#tRounds').innerHTML=rounds;
   $('#tStep').style.display=(!w.timerOnly&&!isStretchMode(w))?'':'none';
+  updateShort();
 }
 $('#tEx').onclick=$('#tExDesc').onclick=()=>{if($('#tExDesc').textContent&&run&&!isStretchMode(run.w))$('#tExDesc').classList.toggle('on')};
 $('#tPlus').onclick=()=>{if(!run||run.done)return;run.rounds++;$('#tRn').textContent=run.rounds;SIG.round()};
@@ -1631,9 +1671,9 @@ function finish(complete){
   const doneWork=w.mode==='mobility'?mobDone:run.sets?run.setsDone:run.phases.filter(x=>x.type==='work'&&x.start+x.dur<=t+.01).length;
   const detail=w.mode==='mobility'?`${Math.max(1,Math.round(w.total/60))} min · ${w.mobHold} s halten`:w.mode==='sets'?`${w.setCount} Sätze · ${fmtInt(w.setRest)} Pause · ${ORDER_NAME[w.setOrder]||ORDER_NAME.ex}`:w.mode==='emom'?`alle ${fmtInt(w.emomInt)}`:w.mode==='tabata'?`${w.tabRounds} × ${w.tabWork}/${w.tabRest} s`:w.mode==='zirkel'?`${w.zRounds} × ${w.items.length} Stationen · ${w.zWork}/${w.zChange} s`:'';
   const entry={id:w.id+uid(),timerOnly:!!w.timerOnly,date:new Date().toISOString(),mode:w.mode,level:w.level,regions:w.regions,detail,
-    planned:w.total,done:Math.max(0,Math.round(t-run.prep)),complete,
+    planned:w.total,done:Math.max(0,Math.round(t-run.prep-(run.skipped||0))),complete,
     rounds:w.mode==='amrap'?run.rounds:doneWork,ofRounds:w.mode==='emom'?emomRounds(w):w.mode==='tabata'?w.tabRounds:w.mode==='zirkel'?w.zRounds*w.items.length:w.mode==='sets'?run.setsTotal:w.mode==='mobility'?w.items.length:null,
-    exercises:w.timerOnly?[]:w.items.map(i=>i.ex.name+(w.mode==='mobility'?` (${i.dur||mobDur(i.ex,w)} s${i.ex.side?' je Seite':''})`:w.mode==='sets'?` (${w.setCount} × ${itemText(i)})`:(i.reps?` (${itemText(i)})`:'')+(i.dur?` (${i.dur} s)`:''))),
+    exercises:w.timerOnly?[]:w.items.map(i=>i.ex.name+(w.mode==='mobility'?` (${i.dur||mobDur(i.ex,w)} s${i.ex.side?' je Seite':''})`:w.mode==='sets'?` (${w.setCount} × ${itemText(i)})`:(i.reps?` (${itemText(i)})`:'')+(i.dur?` (${i.dur} s)`:''))+stepNote(i,w)),
     planId:w.planId||w.id,note:'',exNotes:{},plan:snapshot(w)};
   const saved=entry.done>0;
   if(saved){history.unshift(entry);store.set('fa_history',history);syncWeeks();renderWeek()}
@@ -1836,7 +1876,7 @@ function renderHistory(){
       <button class="iconbtn" data-del="${h.id}" aria-label="Löschen">✕</button></div>
       <div style="margin-top:8px;font-weight:700">${d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})} · ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} · ${fmt(h.done)} min · ${res}</div>
       <div class="muted small" style="margin-top:4px">${h.timerOnly?'Nur Timer':h.regions.map(id=>REGIONS.find(r=>r.id===id)?.name).join(' + ')}</div>
-      ${h.exercises.length?`<ul class="hex">${h.exercises.map((x,i)=>`<li>${esc(x)}${xn[i]?` <b>· ${esc(xn[i])}</b>`:''}</li>`).join('')}</ul>`:''}
+      ${h.exercises.length?`<ul class="hex">${h.exercises.map((x,i)=>`<li>${esc(x).replace(/ · (▲ gesteigert|▼ erleichtert)(.*)$/,' <span class="stepmark">$1$2</span>')}${xn[i]?` <b>· ${esc(xn[i])}</b>`:''}</li>`).join('')}</ul>`:''}
       ${h.note?`<div class="hnote">📝 ${esc(h.note)}</div>`:''}
       <div class="hbtns">${h.plan?`<button class="chip sm" data-rep="${h.id}">↻ Wiederholen</button>`:''}<button class="chip sm" data-share="${h.id}">📤 Teilen</button><button class="chip sm" data-note="${h.id}">📝 ${h.note||Object.keys(xn).length?'Notiz bearbeiten':'Notiz / Gewichte'}</button></div></div>`}).join('')
     +(rest>0?`<button class="btn ghost histmore" id="histMore">▾ ${rest} ältere Training${rest===1?'':'s'} anzeigen</button>`:'')
@@ -2281,7 +2321,7 @@ $('#btnPasteShared').onclick=pasteShared;
 $('#exTabSearch').addEventListener('input',renderExercises);
 $('#exTabClear').onclick=()=>{$('#exTabSearch').value='';renderExercises()};
 /* ===== Updates: neue Version erkennen und automatisch neu laden ===== */
-const APP_VERSION='v55';
+const APP_VERSION='v57';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
