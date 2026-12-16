@@ -306,6 +306,44 @@ html[data-theme=dark] #timer.rest,html[data-theme=dark] #timer.cool{background:#
 #timer .tstep{display:flex;gap:10px;justify-content:center;margin-top:12px}
 #timer .tstep button{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600}
 #timer .istep button{background:rgba(255,255,255,.14);color:#fff}
+/* ===== Start & Neues Training ===== */
+.bignew{margin-top:14px;padding:18px;font-size:18px;font-weight:800}
+.quick{margin-top:10px}
+.acc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-top:10px;overflow:hidden}
+.acc .ah{display:flex;width:100%;justify-content:space-between;align-items:center;padding:15px 16px;font-weight:700;font-size:16px;text-align:left}
+.acc .cnt{color:var(--muted);font-weight:500;font-size:14px}
+.acc .cnt i{display:inline-block;font-style:normal;transition:transform .2s}
+.acc.open .cnt i{transform:rotate(180deg)}
+.acc .ab{display:none}.acc.open .ab{display:block}
+.acc .qrow{border:0;border-top:1px solid var(--line);border-radius:0;margin:0;background:none}
+.backlink{color:var(--accent);font-weight:600;font-size:16px;padding:4px 0}
+.setrows{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:6px}
+.sr{display:flex;width:100%;align-items:center;gap:12px;padding:16px;border-top:1px solid var(--line);text-align:left;font-size:16px;min-height:58px}
+.sr:first-child{border-top:0}
+.sr .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--accent);font-size:13px;font-weight:800;display:grid;place-items:center}
+.sr .k{flex:none;font-weight:600}
+.sr .v{flex:1;min-width:0;text-align:right;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr .v.need{color:var(--accent);font-weight:700}
+.sr .c{flex:none;color:var(--muted);font-size:20px;line-height:1}
+.tonly{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+.sheetbg{position:fixed;inset:0;background:rgba(2,20,40,.45);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--bg);border-radius:24px 24px 0 0;max-height:86vh;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .25s ease;max-width:560px;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.15)}
+body.sheeton .sheetbg{opacity:1;pointer-events:auto}
+body.sheeton .sheet{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 4px}
+.shead{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 10px}
+.shead h3{font-size:20px}
+.shead button{color:var(--accent);font-weight:700;font-size:16px;padding:6px 2px}
+.sbody{overflow:auto;padding:0 16px calc(22px + var(--safe-b));-webkit-overflow-scrolling:touch}
+.spanel{display:none}.spanel.on{display:block}
+.spanel .card{margin-top:0}
+.spanel #eqLvSec h2:first-child{margin-top:0}
+#modes{display:flex;flex-direction:column;gap:8px}
+#modes .mode{display:flex;align-items:center;gap:12px;height:64px;padding:0 14px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px}
+#modes .mode.on{border-color:var(--accent);background:var(--soft)}
+#modes .mode b{flex:none;width:96px;font-size:16px}
+#modes .mode span{flex:1;margin:0;font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#modes .mode i{flex:none;font-style:normal;color:var(--accent);font-weight:800}
 /* ===== Gespeicherte Trainings ===== */
 .sticky .inner.planbar{display:flex;gap:8px;align-items:stretch}
 .planbar .btn{flex:1;width:auto;margin:0}
@@ -373,34 +411,41 @@ html[data-theme=dark] #onb .ob>img,html[data-theme=dark] .inst img{box-shadow:0 
 <!-- ===== Erstellen ===== -->
 <section class="view on" id="v-create"><div class="wrap">
   <div class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23022347'/%3E%3Cpath d='M52 385 C76 316 126 282 190 283 C248 284 291 269 334 238 C374 208 404 174 461 157 C427 192 402 228 365 260 C319 299 270 326 207 326 C143 326 93 340 52 385 Z' fill='%23037370'/%3E%3Ccircle cx='178' cy='221' r='22' fill='%23B0D73D'/%3E%3Ccircle cx='253' cy='171' r='28' fill='%23B0D73D'/%3E%3Ccircle cx='340' cy='126' r='35' fill='%23B0D73D'/%3E%3C/svg%3E" alt="" width="26" height="26"><span class="wm">Steady<b>Move</b></span></div>
-  <h1>Training erstellen</h1>
   <button class="weekcard" id="weekCard"></button>
+  <button class="btn primary bignew" id="btnNew">＋ Neues Training</button>
   <div class="quick" id="quick"></div>
-  <div class="seg" id="kindSeg"><button data-k="0">Mit Übungen</button><button data-k="1">Nur Timer</button></div>
-  <div id="regSec">
-  <h2 id="regHead">1 · Körperregionen</h2>
-  <div class="chips" id="regions"></div>
-  </div>
-  <h2 style="display:flex;justify-content:space-between;align-items:center"><span id="modeHead">2 · Modus</span><button class="infobtn" id="modeInfo" aria-label="Modi erklärt">ⓘ Was ist was?</button></h2>
-  <div class="grid3 modes" id="modes"></div>
-  <h2 id="timeHead">3 · Zeit</h2>
-  <div class="card" id="timeBox"></div>
-  <div id="exSections">
-  <h2 id="exCountHead">4 · Anzahl Übungen</h2>
-  <div class="card" id="exCountCard"><div class="row between"><span class="val" id="lblEx"></span><span class="muted small" id="lblSplit" style="text-align:right"></span></div><div id="slExWrap"></div></div>
-  <div id="moreWrap"><h2 id="moreHead">5 · Weitere Optionen</h2><button class="moreopt" id="moreOpt"><span>Hilfsmittel &amp; Level</span><span class="mv" id="moreVal"></span><span class="caret">▾</span></button></div>
-  <div id="eqLvSec">
-  <h2>Hilfsmittel</h2>
-  <div class="chips" id="equip"></div>
-  <p class="muted small" id="equipHint" style="margin:8px 0 0"></p>
-  <h2>Level</h2>
-  <div class="seg" id="levels"></div>
-  </div>
-  </div>
-  <p class="muted small" id="summary" style="margin-top:18px"></p>
+</div>
+</section>
+
+<!-- ===== Neues Training ===== -->
+<section class="view" id="v-new"><div class="wrap">
+  <button class="backlink" id="btnNewBack">‹ Start</button>
+  <h1>Neues Training</h1>
+  <div class="setrows" id="setRows"></div>
+  <label class="toggle tonly"><span>⏱ Nur Timer<br><span class="muted small">ohne Übungen, nur Zeiten und Töne</span></span><span class="sw"><input type="checkbox" id="tOnly"><i></i></span></label>
+  <p class="muted small" id="summary" style="margin:14px 4px 0"></p>
 </div>
 <div class="sticky"><div class="inner"><button class="btn primary" id="btnCreate">Training erstellen</button></div></div>
 </section>
+
+<div class="sheetbg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="shead"><h3 id="sheetTitle"></h3><button id="sheetDone">Fertig</button></div>
+  <div class="sbody">
+    <div class="spanel" data-p="reg"><div class="chips" id="regions"></div></div>
+    <div class="spanel" data-p="mode"><div class="modes" id="modes"></div><button class="linkbtn" id="modeInfo" style="margin-top:6px">ⓘ Modi ausführlich erklärt</button></div>
+    <div class="spanel" data-p="time"><div class="card" id="timeBox"></div></div>
+    <div class="spanel" data-p="count"><div class="card" id="exCountCard"><div class="row between"><span class="val" id="lblEx"></span><span class="muted small" id="lblSplit" style="text-align:right"></span></div><div id="slExWrap"></div></div></div>
+    <div class="spanel" data-p="opt"><div id="eqLvSec" class="on">
+      <h2>Hilfsmittel</h2>
+      <div class="chips" id="equip"></div>
+      <p class="muted small" id="equipHint" style="margin:8px 0 0"></p>
+      <h2>Level</h2>
+      <div class="seg" id="levels"></div>
+    </div></div>
+  </div>
+</div>
 
 <!-- ===== Plan ===== -->
 <section class="view" id="v-plan"><div class="wrap">
@@ -525,7 +570,7 @@ html[data-theme=dark] #onb .ob>img,html[data-theme=dark] .inst img{box-shadow:0 
 </div>
 
 <nav class="tabs"><div class="inner">
-  <button data-v="v-create" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>Erstellen</button>
+  <button data-v="v-create" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>Start</button>
   <button data-v="v-history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Verlauf</button>
   <button data-v="v-ex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Übungen</button>
   <button data-v="v-set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
@@ -746,7 +791,7 @@ const MODES = {
   sets:{name:'SETS',desc:'Sätze & Wiederholungen, Pause dazwischen'},
   mobility:{name:'MOBILITY',desc:'Dehnen & Beweglichkeit'},
   amrap:{name:'AMRAP',desc:'So viele Runden wie möglich'},
-  emom:{name:'EMOM',desc:'Feste Intervalle, z. B. jede Minute'},
+  emom:{name:'EMOM',desc:'Feste Intervalle, z. B. jede Minute eine Übung'},
   tabata:{name:'TABATA',desc:'Belastung / Pause im Wechsel'},
   zirkel:{name:'ZIRKEL',desc:'Stationen nacheinander, mehrere Durchgänge'}
 };
@@ -859,9 +904,12 @@ function bindSlider(id,o){
 }
 
 /* ===== Navigation ===== */
+let planFrom='v-new';
 function show(v){
+  document.body.classList.remove('sheeton');
+  {const cur=document.querySelector('.view.on')?.id;if(v==='v-plan'&&cur!=='v-plan')planFrom=cur==='v-new'?'v-new':'v-create'}
   $$('.view').forEach(x=>x.classList.toggle('on',x.id===v));
-  $$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||((v==='v-plan'||v==='v-cool')&&b.dataset.v==='v-create')));
+  $$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||((v==='v-plan'||v==='v-cool'||v==='v-new')&&b.dataset.v==='v-create')));
   if(v==='v-create')renderQuick();
   if(v==='v-history')renderHistory();
   if(v==='v-ex')renderExercises();
@@ -871,24 +919,11 @@ function show(v){
 $$('nav.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 /* ===== Erstellen ===== */
-let emomOpen=false,moreOpen=false;
-$('#moreOpt').onclick=()=>{moreOpen=!moreOpen;$('#eqLvSec').classList.toggle('on',moreOpen);$('#moreOpt').classList.toggle('open',moreOpen)};
+let emomOpen=false;
 function renderCreate(){
-  $$('#kindSeg button').forEach(b=>{b.classList.toggle('on',+b.dataset.k===(config.timerOnly?1:0));
-    b.onclick=()=>{config.timerOnly=b.dataset.k==='1';saveConfig();renderCreate()}});
-  $('#exSections').style.display=$('#regSec').style.display=config.timerOnly?'none':'block';
-  $('#modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="mode ${config.mode===k?'on':''}" data-m="${k}"><b>${m.name}</b><span>${m.desc}</span></button>`).join('');
-  $$('#modes .mode').forEach(b=>b.onclick=()=>{config.mode=b.dataset.m;saveConfig();renderCreate()});
-  const timeName=config.mode==='tabata'?'Runden & Intervalle':config.mode==='zirkel'?'Stationen & Zeiten':config.mode==='sets'?'Sätze & Pause':config.mode==='mobility'?'Dauer & Haltezeit':'Zeit';
-  $('#exCountHead').style.display=$('#exCountCard').style.display=(config.mode==='zirkel'||config.mode==='mobility')?'none':'';
-  { let n=0;const num=t=>(++n)+' · '+t;
-    if(!config.timerOnly)$('#regHead').textContent=num('Körperregionen');
-    $('#modeHead').textContent=num('Modus');$('#timeHead').textContent=num(timeName);
-    if(!config.timerOnly&&config.mode!=='zirkel'&&config.mode!=='mobility')$('#exCountHead').textContent=num('Anzahl Übungen');
-    if(!config.timerOnly&&config.mode!=='mobility')$('#moreHead').textContent=num('Weitere Optionen'); }
-  $('#moreWrap').style.display=config.mode==='mobility'?'none':'';
-  $('#eqLvSec').classList.toggle('on',moreOpen&&config.mode!=='mobility');$('#moreOpt').classList.toggle('open',moreOpen);
-
+  $('#tOnly').checked=!!config.timerOnly;
+  $('#modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="mode ${config.mode===k?'on':''}" data-m="${k}"><b>${m.name}</b><span>${m.desc}</span>${config.mode===k?'<i>✓</i>':''}</button>`).join('');
+  $$('#modes .mode').forEach(b=>b.onclick=()=>{config.mode=b.dataset.m;saveConfig();renderCreate();setTimeout(closeSheet,160)});
   const minRow=(sid,lbl,right)=>`<div class="row between"><span class="val" id="${lbl}"></span><span class="muted small" style="text-align:right">${right}</span></div>${sliderHTML(sid)}`;
   if(config.mode==='amrap'){
     $('#timeBox').innerHTML=minRow('slMin','lblMin','Gesamtdauer');
@@ -984,7 +1019,6 @@ function updateCreate(){
   $$('[data-int]').forEach(c=>c.classList.toggle('on',+c.dataset.int===config.emomInt));
   $$('[data-pre]').forEach(c=>{const p=TABATA_PRESETS[+c.dataset.pre];c.classList.toggle('on',p.r===config.tabRounds&&p.w===config.tabWork&&p.p===config.tabRest)});
   const regNames=config.regions.map(id=>REGIONS.find(r=>r.id===id)?.name).filter(Boolean);
-  set('moreVal',(config.equip.length?config.equip.map(eqName).join(', '):'Körpergewicht')+' · '+LEVELS[config.level].name);
   set('equipHint',config.equip.length?'Übungen mit diesen Hilfsmitteln werden bevorzugt, Körpergewicht füllt auf.':'Nichts gewählt = nur Körpergewicht.');
   set('lblEx',config.exCount+'<small> Übung'+(config.exCount===1?'':'en')+'</small>');
   const q=quotas(config.regions.length,config.exCount);
@@ -993,6 +1027,7 @@ function updateCreate(){
   $('#btnCreate').disabled=!config.timerOnly&&!regNames.length;
   $('#btnCreate').textContent=config.timerOnly?'▶ Timer starten':'Training erstellen';
   if(config.timerOnly)$('#summary').textContent=`${MODES[config.mode].name} · ${timeText(config)} · nur Timer, Übungen frei nach Wahl`;
+  renderRows();
 }
 
 /* ===== Generator ===== */
@@ -1123,14 +1158,61 @@ function buildTimerOnly(c){
     items:c.mode==='mobility'?Array.from({length:Math.max(1,Math.round(c.mobMinutes*60/(c.mobHold+MOB_GAP)))},(_,i)=>({ex:{name:'Position '+(i+1),desc:'',cue:'Halten und ruhig atmen'},reps:null})):c.mode==='zirkel'?Array.from({length:c.exCount},(_,i)=>({ex:{name:'Station '+(i+1),desc:''},reps:null})):[{ex:{name:'',desc:''},reps:null}],cool:pickStretches(['ganzkoerper'])};
   buildPhases(w);return w;
 }
+
+/* ===== Neues Training: Zeilen & Menü von unten ===== */
+function shortTime(c){
+  switch(c.mode){
+    case 'amrap':return `${c.minutes} min`;
+    case 'emom':return `${c.minutes} min · alle ${fmtInt(c.emomInt)}`;
+    case 'tabata':return `${c.tabRounds} × ${c.tabWork}/${c.tabRest} s`;
+    case 'zirkel':return `${c.zRounds} × ${c.zWork} s`;
+    case 'sets':return `${c.setCount} × · ${fmtInt(c.setRest)} Pause`;
+    case 'mobility':return `${c.mobMinutes} min · ${c.mobHold} s`;
+  }return '';
+}
+function renderRows(){
+  if(!$('#setRows'))return;
+  const tl={tabata:'Runden & Intervalle',zirkel:'Stationen & Zeiten',sets:'Sätze & Pause',mobility:'Dauer & Haltezeit'}[config.mode]||'Zeit';
+  const rows=[];
+  if(!config.timerOnly)rows.push(['reg','Regionen',config.regions.length?config.regions.map(regName).join(' + '):'',!config.regions.length]);
+  rows.push(['mode','Modus',MODES[config.mode].name]);
+  rows.push(['time',tl,shortTime(config)]);
+  if(!config.timerOnly&&config.mode!=='zirkel'&&config.mode!=='mobility')rows.push(['count','Übungen',String(config.exCount)]);
+  if(!config.timerOnly&&config.mode!=='mobility')rows.push(['opt','Optionen',(config.equip.length?config.equip.map(eqName).join(', '):'Ohne Geräte')+' · '+LEVELS[config.level].name]);
+  $('#setRows').innerHTML=rows.map(([k,l,v,need],i)=>`<button class="sr" data-sp="${k}"><span class="n">${i+1}</span><span class="k">${l}</span><span class="v${need?' need':''}">${need?'Bitte wählen':esc(v)}</span><span class="c">›</span></button>`).join('');
+  $$('#setRows .sr').forEach(b=>b.onclick=()=>{sheetFlow=null;openRow(b.dataset.sp)});
+}
+let sheetFlow=null;
+function openRow(k){const b=$(`#setRows [data-sp="${k}"]`);if(!b)return;
+  $$('.spanel').forEach(p=>p.classList.toggle('on',p.dataset.p===k));
+  $('#sheetTitle').textContent=b.querySelector('.k').textContent;$('#sheet').dataset.p=k;
+  $('#sheet .sbody').scrollTop=0;document.body.classList.add('sheeton');
+}
+function closeSheet(){
+  if(!document.body.classList.contains('sheeton'))return;
+  document.body.classList.remove('sheeton');renderRows();
+  const k=$('#sheet').dataset.p;
+  if(sheetFlow){
+    if(k==='reg'&&!config.regions.length){sheetFlow=null;return}
+    const nx=sheetFlow[sheetFlow.indexOf(k)+1];
+    if(nx)setTimeout(()=>openRow(nx),280);else{sheetFlow=null;store.set('fa_flowDone',1)}
+  }
+}
+$('#sheetDone').onclick=closeSheet;$('#sheetBg').onclick=closeSheet;
+$('#tOnly').onchange=e=>{config.timerOnly=e.target.checked;saveConfig();renderCreate()};
+$('#btnNew').onclick=()=>{show('v-new');renderRows();
+  if(!config.timerOnly&&(!config.regions.length||!store.get('fa_flowDone',0))){sheetFlow=['reg','mode','time'];setTimeout(()=>openRow('reg'),200)}};
+$('#btnNewBack').onclick=()=>show('v-create');
+
 $('#btnCreate').onclick=()=>{
+  if(!config.timerOnly&&!config.regions.length){openRow('reg');return}
   orderMode=false;$('#exSearch').value='';$('.searchbox').classList.remove('open');
   if(config.timerOnly){current=buildTimerOnly(config);startRun(current);return}
   current=buildWorkout(config);
   if(!current.items.length){toast('Keine Übungen für diese Regionen');return}
   renderPlan();show('v-plan');
 };
-$('#btnBack').onclick=()=>show('v-create');
+$('#btnBack').onclick=()=>show(planFrom);
 $('#btnShuffle').onclick=()=>{orderMode=false;current=buildWorkout(config);renderPlan()};
 let orderMode=false;
 $('#btnOrder').onclick=()=>{orderMode=!orderMode;renderPlan()};
@@ -1856,7 +1938,7 @@ function openSharedData(d){
   if(p.timerOnly){
     ['mode','minutes','emomInt','tabRounds','tabWork','tabRest','zWork','zChange','zRounds','zRest','setCount','setRest','setOrder','mobMinutes','mobHold'].forEach(k=>{if(p[k]!==undefined&&p[k]!==null)config[k]=p[k]});
     if(p.mode==='zirkel')config.exCount=p.items.length;
-    config.timerOnly=true;saveConfig();renderCreate();show('v-create');toast('Geteilter Timer übernommen');return;
+    config.timerOnly=true;saveConfig();renderCreate();show('v-new');toast('Geteilter Timer übernommen');return;
   }
   const w={...p,regions:[...(p.regions||[])],id:uid(),planId:null,
     items:p.items.map(it=>({ex:(p.mode==='mobility'&&mobFind(it.name))||(it.id&&exercises.find(e=>e.id===it.id))||exercises.find(e=>e.name===it.name)||{id:'shared-'+uid(),name:it.name,unit:it.unit||'wdh',desc:it.desc||'',equip:it.equip||[],regions:[it.reg]},reg:it.reg,reps:it.reps,unit:it.unit||undefined,dur:it.dur||undefined}))};
@@ -2215,17 +2297,18 @@ function planLabel(h){
   return {title:`${MODES[p.mode]?.name||''}${regs?' · '+regs:''}`,sub:`${fmt(h.done)} min · ${p.items.length} Übungen · ${new Date(h.date).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})}`};
 }
 function renderQuick(){
-  const r=recentPlans(),showAll=renderQuick.all;
-  const sv=showAll?saved:saved.slice(0,3);
-  const savedHTML=saved.length?`<h3>Meine Trainings</h3>${sv.map(t=>`<div class="qrow saved" data-sopen="${t.id}"><div class="qt"><b>${esc(t.name)}</b><span>${esc(MODES[t.plan.mode]?.name||'')} · ${t.plan.items.length} Übungen${t.note?' · '+esc(t.note):''}</span></div><button class="qplay" data-sgo="${t.id}" aria-label="Sofort starten">▶</button></div>`).join('')}${saved.length>3?`<button class="linkbtn" id="savedAll" style="margin:-2px 0 10px">${showAll?'Weniger anzeigen':`Alle ${saved.length} anzeigen`}</button>`:''}`:'';
-  $('#quick').innerHTML=savedHTML+(r.length?`<h3>Nochmal trainieren</h3>${r.map(h=>{const l=planLabel(h);return `<div class="qrow" data-qopen="${h.id}"><div class="qt"><b>${esc(l.title)}</b><span>${esc(l.sub)}</span></div><button class="qplay" data-qgo="${h.id}" aria-label="Sofort starten">▶</button></div>`}).join('')}`:'')+
-    `<div class="qfast"><button data-qf="kraft">⚡ 5 Minuten Kraft<small>Ganzkörper, ohne Geräte</small></button><button data-qf="mob">🧘 5 Minuten Mobility<small>Lockern &amp; dehnen</small></button></div>`;
+  const r=recentPlans(),ui=settings.uiOpen||(settings.uiOpen={saved:true,recent:false});
+  const acc=(key,title,count,body)=>count?`<div class="acc ${ui[key]?'open':''}" data-acc="${key}"><button class="ah"><span>${title}</span><span class="cnt">${count} <i>▾</i></span></button><div class="ab">${body}</div></div>`:'';
+  const sv=saved.map(t=>`<div class="qrow" data-sopen="${t.id}"><div class="qt"><b>${esc(t.name)}</b><span>${esc(MODES[t.plan.mode]?.name||'')} · ${t.plan.items.length} Übungen${t.note?' · '+esc(t.note):''}</span></div><button class="qplay" data-sgo="${t.id}" aria-label="Sofort starten">▶</button></div>`).join('');
+  const rc=r.map(h=>{const l=planLabel(h);return `<div class="qrow" data-qopen="${h.id}"><div class="qt"><b>${esc(l.title)}</b><span>${esc(l.sub)}</span></div><button class="qplay" data-qgo="${h.id}" aria-label="Sofort starten">▶</button></div>`}).join('');
+  $('#quick').innerHTML=`<div class="qfast"><button data-qf="kraft">⚡ 5 min Kraft<small>Ganzkörper, ohne Geräte</small></button><button data-qf="mob">🧘 5 min Mobility<small>Lockern &amp; dehnen</small></button></div>`+
+    acc('saved','💾 Meine Trainings',saved.length,sv)+acc('recent','↻ Zuletzt trainiert',r.length,rc);
+  $$('[data-acc] .ah').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.acc;ui[k]=!ui[k];store.set('fa_settings',settings);b.parentNode.classList.toggle('open',ui[k])});
   $$('[data-qopen]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-qgo]'))return;const h=history.find(x=>x.id===el.dataset.qopen);if(h){orderMode=false;repeatWorkout(h)}});
   $$('[data-qgo]').forEach(b=>b.onclick=()=>{const h=history.find(x=>x.id===b.dataset.qgo);if(!h)return;orderMode=false;repeatWorkout(h);if(current&&!current.timerOnly)startRun(current)});
   $$('[data-qf]').forEach(b=>b.onclick=()=>quickStart(b.dataset.qf));
   $$('[data-sopen]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-sgo]'))return;orderMode=false;openSaved(el.dataset.sopen,false)});
   $$('[data-sgo]').forEach(b=>b.onclick=()=>{orderMode=false;openSaved(b.dataset.sgo,true)});
-  if($('#savedAll'))$('#savedAll').onclick=()=>{renderQuick.all=!renderQuick.all;renderQuick()};
 }
 function quickStart(kind){
   const c={...config,timerOnly:false,equip:[]};
@@ -2364,7 +2447,7 @@ $('#btnPasteShared').onclick=pasteShared;
 $('#exTabSearch').addEventListener('input',renderExercises);
 $('#exTabClear').onclick=()=>{$('#exTabSearch').value='';renderExercises()};
 /* ===== Updates: neue Version erkennen und automatisch neu laden ===== */
-const APP_VERSION='v59';
+const APP_VERSION='v60';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
