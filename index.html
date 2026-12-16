@@ -307,9 +307,12 @@ html[data-theme=dark] #timer.rest,html[data-theme=dark] #timer.cool{background:#
 #timer .tstep button{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600}
 #timer .istep button{background:rgba(255,255,255,.14);color:#fff}
 /* ===== Start & Neues Training ===== */
-.bignew{margin-top:14px;padding:18px;font-size:18px;font-weight:800}
-.quick{margin-top:10px}
-.acc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-top:10px;overflow:hidden}
+.bignew{margin-top:12px;padding:18px;font-size:18px;font-weight:800}
+#v-create #btnNew{margin:12px 0 0}
+#v-create #quick{margin:12px 0 0}
+#quick .qfast{margin-top:0}
+#v-create .weekcard{margin:12px 0 0}
+.acc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-top:12px;overflow:hidden}
 .acc .ah{display:flex;width:100%;justify-content:space-between;align-items:center;padding:15px 16px;font-weight:700;font-size:16px;text-align:left}
 .acc .cnt{color:var(--muted);font-weight:500;font-size:14px}
 .acc .cnt i{display:inline-block;font-style:normal;transition:transform .2s}
@@ -2447,7 +2450,7 @@ $('#btnPasteShared').onclick=pasteShared;
 $('#exTabSearch').addEventListener('input',renderExercises);
 $('#exTabClear').onclick=()=>{$('#exTabSearch').value='';renderExercises()};
 /* ===== Updates: neue Version erkennen und automatisch neu laden ===== */
-const APP_VERSION='v60';
+const APP_VERSION='v61';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
