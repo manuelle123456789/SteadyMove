@@ -334,9 +334,9 @@ html[data-theme=dark] .tag.mode.act{background:rgba(176,215,61,.18);color:#D6EE8
 .wrow .wl{width:62px;font-weight:600;font-size:14px}
 .wrow .wdots{flex:1;margin:0}
 .wrow b{width:42px;text-align:right;font-size:15px}
-.gstep.sm{display:flex;align-items:center;gap:10px}
-.gstep.sm button{width:34px;height:34px;border-radius:10px;background:var(--card2);font-size:18px;font-weight:700}
-.gstep.sm b{min-width:16px;text-align:center}
+.gstep.sm{display:flex;align-items:center;gap:8px;margin:0;flex:none}
+.gstep.sm button{width:38px;height:38px;border-radius:12px;background:var(--card2);color:var(--text);font-size:20px;font-weight:700;display:grid;place-items:center;padding:0}
+.gstep.sm b{min-width:24px;text-align:center;font-size:20px;font-weight:800;line-height:1}
 /* ===== Start & Neues Training ===== */
 .bignew{margin-top:12px;padding:18px;font-size:18px;font-weight:800}
 #v-create #btnNew{margin:12px 0 0}
@@ -1906,29 +1906,29 @@ function renderWeek(){
   const dots=(n,g)=>`<div class="wdots">${Array.from({length:g},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
   const streak=`<div class="streak ${s.cur?'':'none'}">${s.cur?`🔥 ${s.cur} ${s.cur===1?'Woche':'Wochen'} in Folge`:'Noch keine Serie'}</div>`;
   if(!co){
-    el.innerHTML=`<div class="wtop"><div><div class="wlabel">Diese Woche</div><div class="wcount">${s.thisWeek}<small> / ${s.goal} Trainings</small></div></div>${streak}</div>
+    el.innerHTML=`<div class="wtop"><div><div class="wlabel">Diese Woche</div><div class="wcount">${s.thisWeek}<small> / ${s.goal} Workouts</small></div></div>${streak}</div>
     ${dots(s.thisWeek,s.goal)}
-    <div class="wmsg">${done?'Wochenziel erreicht 🎉 Jedes weitere Training ist ein Bonus.':`Noch ${s.goal-s.thisWeek} Training${s.goal-s.thisWeek===1?'':'s'} bis zum Wochenziel. Kleine Schritte zählen.`}</div>`;
+    <div class="wmsg">${done?'Wochenziel erreicht 🎉 Jedes weitere Workout ist ein Bonus.':`Noch ${s.goal-s.thisWeek} Workout${s.goal-s.thisWeek===1?'':'s'} bis zum Wochenziel. Kleine Schritte zählen.`}</div>`;
     return;
   }
   const row=(lbl,n,g)=>`<div class="wrow"><span class="wl">${lbl}</span>${dots(n,g)}<b>${n} / ${g}</b></div>`;
-  const left=s.mode==='both'?[Math.max(0,s.goal-s.thisWeek)?`${s.goal-s.thisWeek} Training${s.goal-s.thisWeek===1?'':'s'}`:'',Math.max(0,s.cgoal-s.cWeek)?`${s.cgoal-s.cWeek} Cardio`:''].filter(Boolean).join(' und '):
-    s.mode==='total'?`${Math.max(0,s.goal+s.cgoal-s.thisWeek-s.cWeek)} Aktivität${s.goal+s.cgoal-s.thisWeek-s.cWeek===1?'':'en'}`:`${Math.max(0,s.goal-s.thisWeek)} Training${s.goal-s.thisWeek===1?'':'s'}`;
+  const left=s.mode==='both'?[Math.max(0,s.goal-s.thisWeek)?`${s.goal-s.thisWeek} Workout${s.goal-s.thisWeek===1?'':'s'}`:'',Math.max(0,s.cgoal-s.cWeek)?`${s.cgoal-s.cWeek} Cardio`:''].filter(Boolean).join(' und '):
+    s.mode==='total'?`${Math.max(0,s.goal+s.cgoal-s.thisWeek-s.cWeek)} Aktivität${s.goal+s.cgoal-s.thisWeek-s.cWeek===1?'':'en'}`:`${Math.max(0,s.goal-s.thisWeek)} Workout${s.goal-s.thisWeek===1?'':'s'}`;
   el.innerHTML=`<div class="wtop"><div class="wlabel">Diese Woche</div>${streak}</div>
-    ${row('Training',s.thisWeek,s.goal)}${row('Cardio',s.cWeek,s.cgoal)}
+    ${row('Workouts',s.thisWeek,s.goal)}${row('Cardio',s.cWeek,s.cgoal)}
     <div class="wmsg">${done?'Wochenziel erreicht 🎉 Alles Weitere ist ein Bonus.':`Noch ${left} bis zum Wochenziel.`}</div>`;
 }
 function weekMsg(){
   const s=streakInfo();
-  if(settings.cardioOn&&s.mode!=='training')return s.weekOk?`🎉 Wochenziel erreicht!${s.cur>1?` 🔥 ${s.cur} Wochen in Folge.`:''}`:`Diese Woche: ${s.thisWeek}/${s.goal} Training · ${s.cWeek}/${s.cgoal} Cardio.`;
+  if(settings.cardioOn&&s.mode!=='training')return s.weekOk?`🎉 Wochenziel erreicht!${s.cur>1?` 🔥 ${s.cur} Wochen in Folge.`:''}`:`Diese Woche: ${s.thisWeek}/${s.goal} Workouts · ${s.cWeek}/${s.cgoal} Cardio.`;
   if(s.thisWeek===s.goal)return `🎉 Wochenziel erreicht! ${s.cur>1?`🔥 ${s.cur} Wochen in Folge.`:'Deine Serie läuft.'}`;
-  if(s.thisWeek>s.goal)return `💪 ${s.thisWeek}. Training diese Woche – Ziel schon erreicht.`;
+  if(s.thisWeek>s.goal)return `💪 ${s.thisWeek}. Workout diese Woche – Ziel schon erreicht.`;
   return `Diese Woche: ${s.thisWeek} von ${s.goal} – noch ${s.goal-s.thisWeek}.`;
 }
 function goalDialog(){
   let g=settings.weeklyGoal;const s=streakInfo();
-  modal(`<div class="notebox"><h3>Dein Wochenziel</h3><p class="nmeta">Wie oft pro Woche willst du trainieren? Lieber realistisch und dafür jede Woche schaffen.</p>
-    <div class="gstep"><button id="gM">−</button><b id="gV">${g}</b><button id="gP">+</button></div><p class="nmeta" style="text-align:center">Trainings pro Woche</p>
+  modal(`<div class="notebox"><h3>Dein Wochenziel</h3><p class="nmeta">Wie viele Workouts pro Woche? Lieber realistisch und dafür jede Woche schaffen.</p>
+    <div class="gstep"><button id="gM">−</button><b id="gV">${g}</b><button id="gP">+</button></div><p class="nmeta" style="text-align:center">Workouts pro Woche</p>
     <p class="nmeta" style="margin-top:12px">Aktuelle Serie: <b style="color:var(--warn)">${s.cur} ${s.cur===1?'Woche':'Wochen'}</b> · Längste Serie: <b>${s.best}</b></p></div>
     <button class="btn primary" id="gSave">Speichern</button><button class="btn ghost" id="gCal">📅 Feste Trainingstermine planen</button><button class="btn ghost" data-a="x">Abbrechen</button>`);
   const upd=d=>{g=Math.min(7,Math.max(1,g+d));$('#gV').textContent=g};
@@ -2054,7 +2054,7 @@ function renderHistory(){
   pruneHistory();
   const wk=Date.now()-7*864e5;
   const week=history.filter(h=>new Date(h.date).getTime()>=wk),acts=history.filter(isAct).length;
-  $('#stats').innerHTML=`<div class="card"><b>${history.length-acts}</b><span>Trainings gesamt</span></div>
+  $('#stats').innerHTML=`<div class="card"><b>${history.length-acts}</b><span>Workouts gesamt</span></div>
     <div class="card"><b>${acts?acts:week.length}</b><span>${acts?'Cardio gesamt':'letzte 7 Tage'}</span></div>
     <div class="card"><b>${Math.round(history.reduce((s,h)=>s+h.done,0)/60)}</b><span>Minuten gesamt</span></div>`;
   if(!history.length){$('#histList').innerHTML='<div class="empty">Noch keine Trainings gespeichert.<br>Dein erstes Training ist nur einen Tipp entfernt.<button class="btn primary" id="histStart">⚡ 5-Minuten-Training starten</button></div>';$('#histStart').onclick=()=>quickStart('kraft');return}
@@ -2153,14 +2153,14 @@ const DAYS=[['MO','Mo'],['DI','Di'],['MI','Mi'],['DO','Do'],['FR','Fr'],['SA','S
 const ICSDAY={MO:'MO',DI:'TU',MI:'WE',DO:'TH',FR:'FR',SA:'SA',SO:'SU'};
 function renderHabit(){
   const s=streakInfo(),S=settings;
-  $('#habitBox').innerHTML=`<div class="toggle"><span>Trainingsziel<br><span class="muted small">Diese Woche ${s.thisWeek} von ${s.goal} · Serie ${s.cur} · Beste ${s.best}</span></span><button class="chip" id="habitGoal" style="white-space:nowrap">${s.goal}× ✎</button></div>
+  $('#habitBox').innerHTML=`<div class="toggle"><span>Workouts pro Woche<br><span class="muted small">Diese Woche ${s.thisWeek} von ${s.goal} · Serie ${s.cur} · Beste ${s.best}</span></span><span class="gstep sm"><button id="tgM" aria-label="Weniger">−</button><b>${S.weeklyGoal}</b><button id="tgP" aria-label="Mehr">+</button></span></div>
     <label class="toggle"><span>Cardio-Ziel<br><span class="muted small">Joggen, Rudern & Co. als eigenes Wochenziel</span></span><span class="sw"><input type="checkbox" id="cardioOn" ${S.cardioOn?'checked':''}><i></i></span></label>
-    ${S.cardioOn?`<div class="toggle"><span>Cardio pro Woche<br><span class="muted small">Diese Woche ${s.cWeek} von ${s.cgoal}</span></span><span class="gstep sm"><button id="cgM">−</button><b>${S.cardioGoal}</b><button id="cgP">+</button></span></div>
+    ${S.cardioOn?`<div class="toggle"><span>Cardio pro Woche<br><span class="muted small">Diese Woche ${s.cWeek} von ${s.cgoal}</span></span><span class="gstep sm"><button id="cgM" aria-label="Weniger">−</button><b>${S.cardioGoal}</b><button id="cgP" aria-label="Mehr">+</button></span></div>
     <div style="padding:12px 0 4px"><div class="muted small" style="margin-bottom:8px">Was zählt für die Serie?</div>
-    <div class="seg" id="streakSeg">${[['training','Nur Training'],['both','Beide Ziele'],['total','Alles zusammen']].map(([k,l])=>`<button data-sm="${k}" class="${(S.streakMode||'training')===k?'on':''}">${l}</button>`).join('')}</div>
-    <p class="muted small" style="margin:8px 0 0">${{training:'Die Woche zählt, wenn das Trainingsziel erreicht ist. Cardio ist ein Extra.',both:'Die Woche zählt nur, wenn Trainings- und Cardio-Ziel erreicht sind.',total:`Die Woche zählt bei ${S.weeklyGoal+S.cardioGoal} Aktivitäten insgesamt, egal ob Training oder Cardio.`}[S.streakMode||'training']}</p></div>`:''}`;
-  $('#habitGoal').onclick=()=>{goalDialog();};
+    <div class="seg" id="streakSeg">${[['training','Nur Workouts'],['both','Beide Ziele'],['total','Alles zusammen']].map(([k,l])=>`<button data-sm="${k}" class="${(S.streakMode||'training')===k?'on':''}">${l}</button>`).join('')}</div>
+    <p class="muted small" style="margin:8px 0 0">${{training:'Die Woche zählt, wenn das Workout-Ziel erreicht ist. Cardio ist ein Extra.',both:'Die Woche zählt nur, wenn Workout- und Cardio-Ziel erreicht sind.',total:`Die Woche zählt bei ${S.weeklyGoal+S.cardioGoal} Aktivitäten insgesamt, egal ob Workout oder Cardio.`}[S.streakMode||'training']}</p></div>`:''}`;
   const save=()=>{store.set('fa_settings',settings);syncWeeks();renderWeek();renderHabit()};
+  $('#tgM').onclick=()=>{S.weeklyGoal=Math.max(1,S.weeklyGoal-1);save()};$('#tgP').onclick=()=>{S.weeklyGoal=Math.min(7,S.weeklyGoal+1);save()};
   $('#cardioOn').onchange=e=>{S.cardioOn=e.target.checked;save()};
   if($('#cgM')){$('#cgM').onclick=()=>{S.cardioGoal=Math.max(1,S.cardioGoal-1);save()};$('#cgP').onclick=()=>{S.cardioGoal=Math.min(7,S.cardioGoal+1);save()}}
   $$('#streakSeg button').forEach(b=>b.onclick=()=>{S.streakMode=b.dataset.sm;save()});
@@ -2413,7 +2413,7 @@ function renderOnb(){
     `<h2>Wie oft pro Woche?</h2>
      <p>Wähle lieber eine Zahl, die du sicher schaffst. Jede Woche, in der du dein Ziel erreichst, verlängert deine Serie.</p>
      <div class="gstep"><button id="obM">−</button><b id="obV">${obGoal}</b><button id="obP">+</button></div>
-     <p style="text-align:center;font-size:15px">Trainings pro Woche</p>`,
+     <p style="text-align:center;font-size:15px">Workouts pro Woche</p>`,
     `<h2>Als App speichern</h2>
      <p>${isStandalone()?'Super – du nutzt SteadyMove schon als App vom Home-Bildschirm.':'Lege SteadyMove auf deinen Home-Bildschirm. Dann startet es wie eine App, und deine Trainings bleiben gespeichert.'}</p>
      ${isStandalone()?'':'<button class="btn ghost" id="obHelp">📲 So geht’s – mit Bildern</button>'}`
@@ -2614,7 +2614,7 @@ $('#btnPasteShared').onclick=pasteShared;
 $('#exTabSearch').addEventListener('input',renderExercises);
 $('#exTabClear').onclick=()=>{$('#exTabSearch').value='';renderExercises()};
 /* ===== Updates: neue Version erkennen und automatisch neu laden ===== */
-const APP_VERSION='v66';
+const APP_VERSION='v69';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
