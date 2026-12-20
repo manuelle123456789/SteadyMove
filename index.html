@@ -311,11 +311,19 @@ html[data-theme=dark] #timer.rest,html[data-theme=dark] #timer.cool{background:#
 /* ===== Aktivitäten ===== */
 .actbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;font-size:16px;font-weight:700}
 .actbtn small{font-weight:500;color:var(--muted);font-size:12.5px}
-.akgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
-.akgrid label{display:block}
-.akgrid .nf{text-align:center;font-size:18px;font-weight:700;padding:10px 4px}
-.akgrid .nf.calc{color:var(--accent);background:var(--soft);border-color:var(--accent)}
-.akgrid small{display:block;text-align:center;color:var(--muted);font-size:12px;margin-top:3px}
+.akrows{margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.akrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--line)}
+.akrow:first-child{border-top:0}
+.akrow .akl{width:62px;font-weight:600;font-size:15px}
+.akms{display:flex;align-items:center;gap:6px;flex:1;flex-wrap:nowrap}
+.akms .nf{width:58px;margin:0;text-align:center;font-size:18px;font-weight:700;padding:9px 4px}
+.akms .nf.wide{width:84px}
+.akms i,.akrow i.unit{font-style:normal;color:var(--muted);font-size:13px}
+#akPBox{display:flex;align-items:center;gap:6px;flex:1}
+.akms .nf::placeholder{color:var(--line);font-weight:500}
+.akrow.calc{background:var(--soft)}
+.akrow.calc .nf{color:var(--accent);border-color:var(--accent);background:var(--card)}
+.akrow.calc .akl:after{content:" ✓";color:var(--accent)}
 .actdlg .chips{margin:6px 0 4px}
 .actdlg input[type=date]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:46px;text-align:left}
 .actdlg input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
@@ -2450,41 +2458,51 @@ function activityDialog(editId){
   const old=editId?history.find(h=>h.id===editId):null;
   let kind=old?old.kind:(settings.lastAct||'run'),order=[];
   const today=new Date();const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const ms=(id,ph1,ph2)=>`<span class="akms"><input class="nf" id="${id}M" inputmode="numeric" placeholder="${ph1}"><i>min</i><input class="nf" id="${id}S" inputmode="numeric" placeholder="${ph2}"><i>s</i></span>`;
   modal(`<div class="notebox actdlg"><h3>${old?'Aktivität bearbeiten':'Aktivität eintragen'}</h3>
     <div class="chips" id="akKind">${Object.entries(ACTS).map(([k,a])=>`<button class="chip sm" data-k="${k}">${a.i} ${a.n}</button>`).join('')}</div>
     <label for="akDate">Datum</label><input class="nf" type="date" id="akDate" max="${iso(today)}" value="${old?iso(new Date(old.date)):iso(today)}">
-    <div class="akgrid">
-      <div><label for="akTime">Zeit</label><input class="nf" id="akTime" inputmode="numeric" placeholder="32:10"><small>h:min:s</small></div>
-      <div><label for="akDist">Distanz</label><input class="nf" id="akDist" inputmode="decimal" placeholder="5,2"><small>km</small></div>
-      <div><label for="akPace" id="akPaceL">Pace</label><input class="nf" id="akPace" inputmode="decimal" placeholder="6:11"><small id="akPU">/km</small></div>
+    <div class="akrows">
+      <div class="akrow" data-f="time"><span class="akl">Zeit</span>${ms('akT','0','00')}</div>
+      <div class="akrow" data-f="dist"><span class="akl">Distanz</span><span class="akms"><input class="nf wide" id="akD" inputmode="decimal" placeholder="0,0"><i>km</i></span></div>
+      <div class="akrow" data-f="pace"><span class="akl" id="akPL">Pace</span><span id="akPBox"></span></div>
     </div>
-    <p class="nmeta" id="akHint">Zwei Werte eintragen – der dritte wird berechnet.</p>
+    <p class="nmeta" id="akHint">Zwei Werte eintragen – der dritte wird sofort berechnet.</p>
     <label for="akNote">Notiz (optional)</label><textarea class="nf" id="akNote" rows="2" placeholder="z. B. locker, Intervalle, Strecke">${esc(old?.note||'')}</textarea></div>
     <button class="btn primary" id="akSave">Speichern</button><button class="btn ghost" data-a="x">Abbrechen</button>`);
   $('#modal').classList.add('top');$('#modalBox').scrollTop=0;
-  const F={time:$('#akTime'),dist:$('#akDist'),pace:$('#akPace')};
   const A=()=>ACTS[kind];
-  const val=f=>f==='time'?parseT(F.time.value):f==='dist'?parseKm(F.dist.value):A().speed?parseKm(F.pace.value):parseT(F.pace.value);
-  const setKind=k=>{kind=k;$$('#akKind .chip').forEach(c=>c.classList.toggle('on',c.dataset.k===k));
-    $('#akPaceL').textContent=A().speed?'Tempo':'Pace';$('#akPU').textContent=A().pl;F.pace.placeholder=A().speed?'24,5':k==='row'?'2:05':k==='swim'?'2:10':'6:11';F.pace.inputMode=A().speed?'decimal':'numeric';calc()};
+  const num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isNaN(x)?null:x};
+  const getMS=id=>{const m=num($('#'+id+'M').value),s=num($('#'+id+'S').value);if(m==null&&s==null)return null;const t=(m||0)*60+(s||0);return t>0?t:null};
+  const setMS=(id,sec)=>{sec=Math.round(sec);$('#'+id+'M').value=Math.floor(sec/60);$('#'+id+'S').value=String(sec%60).padStart(2,'0')};
+  const val=f=>f==='time'?getMS('akT'):f==='dist'?(num($('#akD').value)||null):A().speed?(num($('#akV')?.value)||null):getMS('akP');
+  const setVal=(f,x)=>{if(f==='time')setMS('akT',x);else if(f==='dist')$('#akD').value=km(x);else if(A().speed)$('#akV').value=(Math.round(x*10)/10).toLocaleString('de-DE');else setMS('akP',x)};
   function calc(){
-    $$('.akgrid .nf').forEach(i=>i.classList.remove('calc'));
+    $$('.akrow').forEach(r=>r.classList.remove('calc'));
     if(order.length<2)return;const [a,b]=order.slice(0,2);if(!val(a)||!val(b))return;
-    const t=['time','dist','pace'].find(f=>f!==a&&f!==b);
-    const T=val('time'),D=val('dist'),P=val('pace'),u=A().pu;let out='';
-    if(t==='time'&&D&&P)out=hms(A().speed?D/P*3600:P*D/u);
-    if(t==='dist'&&T&&P)out=km(A().speed?P*T/3600:T/P*u);
-    if(t==='pace'&&T&&D)out=A().speed?(D/(T/3600)).toLocaleString('de-DE',{maximumFractionDigits:1}):hms(T/(D/u));
-    if(out){F[t].value=out;F[t].classList.add('calc')}
+    const t=['time','dist','pace'].find(f=>f!==a&&f!==b),T=val('time'),D=val('dist'),P=val('pace'),u=A().pu,sp=A().speed;
+    let x=null;
+    if(t==='time')x=sp?D/P*3600:P*D/u;
+    if(t==='dist')x=sp?P*T/3600:T/P*u;
+    if(t==='pace')x=sp?D/(T/3600):T/(D/u);
+    if(x&&isFinite(x)){setVal(t,x);$(`.akrow[data-f="${t}"]`).classList.add('calc')}
   }
-  Object.entries(F).forEach(([f,el])=>el.oninput=()=>{
-    if((f==='time'||(f==='pace'&&!A().speed)))el.value=digitsToT(el.value);
-    order=order.filter(x=>x!==f);order.unshift(f);
-    el.classList.remove('calc');calc();
-  });
+  function bind(){
+    $$('.akrow input').forEach(el=>el.oninput=()=>{
+      const f=el.closest('.akrow').dataset.f;order=order.filter(x=>x!==f);order.unshift(f);
+      el.closest('.akrow').classList.remove('calc');calc();
+    });
+  }
+  const setKind=k=>{
+    kind=k;
+    $$('#akKind .chip').forEach(c=>c.classList.toggle('on',c.dataset.k===k));
+    $('#akPL').textContent=A().speed?'Tempo':'Pace';
+    $('#akPBox').innerHTML=A().speed?`<span class="akms"><input class="nf wide" id="akV" inputmode="decimal" placeholder="0,0"><i>km/h</i></span>`:ms('akP','0','00')+`<i class="unit">${A().pl}</i>`;
+    order=order.filter(f=>f!=='pace');bind();calc();
+  };
   $$('#akKind .chip').forEach(c=>c.onclick=()=>setKind(c.dataset.k));
-  if(old){F.time.value=hms(old.done);if(old.dist)F.dist.value=km(old.dist);order=old.dist?['dist','time']:['time']}
   setKind(kind);
+  if(old){setMS('akT',old.done);order=['time'];if(old.dist){$('#akD').value=km(old.dist);order=['dist','time']}calc()}
   $('#akSave').onclick=()=>{
     const T=val('time'),D=val('dist');
     if(!T){toast('Bitte Zeit eintragen – oder Distanz und Pace');return}
@@ -2596,7 +2614,7 @@ $('#btnPasteShared').onclick=pasteShared;
 $('#exTabSearch').addEventListener('input',renderExercises);
 $('#exTabClear').onclick=()=>{$('#exTabSearch').value='';renderExercises()};
 /* ===== Updates: neue Version erkennen und automatisch neu laden ===== */
-const APP_VERSION='v65';
+const APP_VERSION='v66';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
