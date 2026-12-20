@@ -265,6 +265,8 @@ nav.tabs button.on{color:var(--accent)}
 .toast.on{opacity:1;transform:translateX(-50%) scale(1)}
 .modal{position:fixed;inset:0;background:rgba(2,35,71,.45);z-index:90;display:none;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + var(--safe-b))}
 .modal.on{display:flex}
+.modal.top{align-items:flex-start;padding-top:calc(16px + var(--safe-t))}
+.modal.top .box{max-height:calc(100vh - 32px - var(--safe-t) - var(--safe-b))}
 .modal .box{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:520px;border:1px solid var(--line)}
 .modal .box h3{margin:0 0 6px}
 .modal .box .btn{margin-top:8px}
@@ -306,10 +308,32 @@ html[data-theme=dark] #timer.rest,html[data-theme=dark] #timer.cool{background:#
 #timer .tstep{display:flex;gap:10px;justify-content:center;margin-top:12px}
 #timer .tstep button{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600}
 #timer .istep button{background:rgba(255,255,255,.14);color:#fff}
+/* ===== Aktivitäten ===== */
+.actbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;font-size:16px;font-weight:700}
+.actbtn small{font-weight:500;color:var(--muted);font-size:12.5px}
+.akgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.akgrid label{display:block}
+.akgrid .nf{text-align:center;font-size:18px;font-weight:700;padding:10px 4px}
+.akgrid .nf.calc{color:var(--accent);background:var(--soft);border-color:var(--accent)}
+.akgrid small{display:block;text-align:center;color:var(--muted);font-size:12px;margin-top:3px}
+.actdlg .chips{margin:6px 0 4px}
+.actdlg input[type=date]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:46px;text-align:left}
+.actdlg input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.actdlg input[type=date]::-webkit-calendar-picker-indicator{margin:0}
+.tag.mode.act{background:#EAF3D2;color:#3E5A0A}
+html[data-theme=dark] .tag.mode.act{background:rgba(176,215,61,.18);color:#D6EE8C}
+.wrow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.wrow .wl{width:62px;font-weight:600;font-size:14px}
+.wrow .wdots{flex:1;margin:0}
+.wrow b{width:42px;text-align:right;font-size:15px}
+.gstep.sm{display:flex;align-items:center;gap:10px}
+.gstep.sm button{width:34px;height:34px;border-radius:10px;background:var(--card2);font-size:18px;font-weight:700}
+.gstep.sm b{min-width:16px;text-align:center}
 /* ===== Start & Neues Training ===== */
 .bignew{margin-top:12px;padding:18px;font-size:18px;font-weight:800}
 #v-create #btnNew{margin:12px 0 0}
 #v-create #quick{margin:12px 0 0}
+#v-create #btnAct{margin:12px 0 0}
 #quick .qfast{margin-top:0}
 #v-create .weekcard{margin:12px 0 0}
 .acc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-top:12px;overflow:hidden}
@@ -420,6 +444,7 @@ html[data-theme=dark] #onb .obhead img,html[data-theme=dark] .inst img{box-shado
   <div class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23022347'/%3E%3Cpath d='M52 385 C76 316 126 282 190 283 C248 284 291 269 334 238 C374 208 404 174 461 157 C427 192 402 228 365 260 C319 299 270 326 207 326 C143 326 93 340 52 385 Z' fill='%23037370'/%3E%3Ccircle cx='178' cy='221' r='22' fill='%23B0D73D'/%3E%3Ccircle cx='253' cy='171' r='28' fill='%23B0D73D'/%3E%3Ccircle cx='340' cy='126' r='35' fill='%23B0D73D'/%3E%3C/svg%3E" alt="" width="26" height="26"><span class="wm">Steady<b>Move</b></span></div>
   <button class="weekcard" id="weekCard"></button>
   <button class="btn primary bignew" id="btnNew">＋ Neues Training</button>
+  <button class="btn ghost actbtn" id="btnAct">🏃 Aktivität eintragen<small>Joggen, Rudern, Rad …</small></button>
   <div class="quick" id="quick"></div>
 </div>
 </section>
@@ -527,7 +552,7 @@ html[data-theme=dark] #onb .obhead img,html[data-theme=dark] .inst img{box-shado
     <p class="muted small" style="margin:8px 0 0">„Automatisch" folgt der Einstellung deines iPhones (hell am Tag, dunkel nachts, wenn so eingestellt).</p></div>
   <h2>App installieren</h2>
   <div class="card inst"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23022347'/%3E%3Cpath d='M52 385 C76 316 126 282 190 283 C248 284 291 269 334 238 C374 208 404 174 461 157 C427 192 402 228 365 260 C319 299 270 326 207 326 C143 326 93 340 52 385 Z' fill='%23037370'/%3E%3Ccircle cx='178' cy='221' r='22' fill='%23B0D73D'/%3E%3Ccircle cx='253' cy='171' r='28' fill='%23B0D73D'/%3E%3Ccircle cx='340' cy='126' r='35' fill='%23B0D73D'/%3E%3C/svg%3E" alt="" width="44" height="44"><div style="flex:1"><b id="instState">Auf den Home-Bildschirm legen</b><div class="muted small" id="instSub">Dann startet SteadyMove wie eine richtige App.</div></div></div>
-  <button class="btn ghost" id="btnA2HS" style="margin-top:8px">📲 Anleitung mit Bildern</button>
+  <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost" id="btnA2HS" style="margin:0;flex:1">📲 Anleitung</button><button class="btn ghost" id="btnShareApp" style="margin:0;flex:1">📤 App teilen</button></div>
   <h2>Mehr</h2>
   <details class="sec" id="secSig"><summary><span>🔔 Signale &amp; Töne<small>Töne, Vibration, Countdown, Vorlauf</small></span></summary><div class="secbody">
   <div class="card" id="setBox"></div>
@@ -817,7 +842,7 @@ const $=s=>document.querySelector(s);
 const $$=s=>document.querySelectorAll(s);
 
 let config = Object.assign({mode:'amrap',minutes:20,emomInt:60,exCount:6,equip:[],timerOnly:false,zWork:45,zChange:15,zRounds:3,zRest:60,tabRounds:8,tabWork:20,tabRest:10,setCount:3,setRest:60,setOrder:'ex',mobMinutes:10,mobHold:30,regions:['bauch','beine'],level:'mit'}, store.get('fa_config',{}));
-let settings = Object.assign({sound:true,volume:.8,vibrate:true,half:true,halfRound:true,mixMusic:true,weeklyGoal:3,calDays:['MO','MI','FR'],calTime:'18:00',calFlex:false,calTimes:{},calDur:30,calAlarm:15,last5:'interval',phaseSignal:true,prep:10}, store.get('fa_settings',{}));
+let settings = Object.assign({sound:true,volume:.8,vibrate:true,half:true,halfRound:true,mixMusic:true,weeklyGoal:3,cardioOn:false,cardioGoal:2,streakMode:'training',uiOpen:null,calDays:['MO','MI','FR'],calTime:'18:00',calFlex:false,calTimes:{},calDur:30,calAlarm:15,last5:'interval',phaseSignal:true,prep:10}, store.get('fa_settings',{}));
 let exercises = store.get('fa_exercises',null);
 if(!exercises){exercises=[...DEFAULT_EXERCISES,...EQUIP_EXERCISES,...MORE_EXERCISES].map(e=>({...e,id:uid()}));store.set('fa_exercises',exercises);store.set('fa_defv',4)}
 else if(store.get('fa_defv',1)<2){EQUIP_EXERCISES.forEach(d=>{if(!exercises.some(e=>e.name===d.name))exercises.push({...d,id:uid()})});store.set('fa_defv',2)}
@@ -1826,43 +1851,68 @@ function finish(complete){
     $('#stM').onclick=()=>upd(-1);$('#stP').onclick=()=>upd(1);
   }
 }
+/* ===== Aktivitäten (Joggen, Rudern …) ===== */
+const ACTS={run:{n:'Joggen',i:'🏃',pu:1,pl:'/km'},row:{n:'Rudern',i:'🚣',pu:.5,pl:'/500 m'},bike:{n:'Rad',i:'🚴',speed:true,pl:'km/h'},walk:{n:'Gehen',i:'🚶',pu:1,pl:'/km'},swim:{n:'Schwimmen',i:'🏊',pu:.1,pl:'/100 m'},other:{n:'Sonstiges',i:'✨',pu:1,pl:'/km'}};
+const isAct=h=>h.mode==='activity';
+const trainings=()=>history.filter(h=>!isAct(h));
+function hms(sec){sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`}
+const km=x=>(Math.round(x*100)/100).toLocaleString('de-DE',{maximumFractionDigits:2});
+function paceText(h){const A=ACTS[h.kind]||ACTS.other;if(!h.dist||!h.done)return '';return A.speed?`${(h.dist/(h.done/3600)).toLocaleString('de-DE',{maximumFractionDigits:1})} km/h`:`${hms(h.done/(h.dist/A.pu))} ${A.pl}`}
+function actLine(h){return [hms(h.done)+(h.done>=3600?' h':' min'),h.dist?km(h.dist)+' km':'',paceText(h)].filter(Boolean).join(' · ')}
 /* ===== Gewohnheit: Wochenziel & Serie =====
    Wochen werden dauerhaft gezählt (fa_weeks), damit die Serie auch nach 120 Tagen Verlauf erhalten bleibt */
 const WEEK=7*864e5;
 function weekStart(d){const x=new Date(d);x.setHours(0,0,0,0);const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return x}
 const wkey=d=>{const x=weekStart(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-let weeks=store.get('fa_weeks',{}),weekGoals=store.get('fa_weekGoals',{});
+let weeks=store.get('fa_weeks',{}),weekGoals=store.get('fa_weekGoals',{}),cweeks={},weekCGoals=store.get('fa_weekCGoals',{});
 function syncWeeks(){
-  const fresh={};history.forEach(h=>{const k=wkey(h.date);fresh[k]=(fresh[k]||0)+1});
+  const fresh={};trainings().forEach(h=>{const k=wkey(h.date);fresh[k]=(fresh[k]||0)+1});
+  cweeks={};history.filter(isAct).forEach(h=>{const k=wkey(h.date);cweeks[k]=(cweeks[k]||0)+1});
   const cutoff=weekStart(Date.now()-DAYS90).getTime()+WEEK; // ab hier deckt der Verlauf die Woche vollständig ab
   const kt=k=>new Date(k+'T00:00').getTime();
   Object.keys(weeks).forEach(k=>{if(kt(k)>=cutoff)delete weeks[k]});          // neuere Wochen: immer aus dem Verlauf
   Object.entries(fresh).forEach(([k,v])=>{weeks[k]=kt(k)>=cutoff?v:Math.max(weeks[k]||0,v)}); // ältere: nie verlieren
   Object.keys(weeks).forEach(k=>{if(!weekGoals[k])weekGoals[k]=settings.weeklyGoal});
   weekGoals[wkey(Date.now())]=settings.weeklyGoal; // laufende Woche: immer das aktuelle Ziel
-  store.set('fa_weeks',weeks);store.set('fa_weekGoals',weekGoals);
+  Object.keys({...weeks,...cweeks}).forEach(k=>{if(!weekCGoals[k])weekCGoals[k]=settings.cardioGoal});
+  weekCGoals[wkey(Date.now())]=settings.cardioGoal;
+  store.set('fa_weeks',weeks);store.set('fa_weekGoals',weekGoals);store.set('fa_weekCGoals',weekCGoals);
 }
+const streakMode=()=>settings.cardioOn?settings.streakMode||'training':'training';
 function streakInfo(){
-  const g=settings.weeklyGoal,now=weekStart(Date.now());
-  const cnt=t=>weeks[wkey(t)]||0,ok=t=>cnt(t)>=(weekGoals[wkey(t)]||g);
+  const g=settings.weeklyGoal,cg=settings.cardioGoal,now=weekStart(Date.now()),m=streakMode();
+  const cnt=k=>weeks[k]||0,ccnt=k=>cweeks[k]||0,tg=k=>weekGoals[k]||g,tcg=k=>weekCGoals[k]||cg;
+  const okK=k=>m==='both'?(cnt(k)>=tg(k)&&ccnt(k)>=tcg(k)):m==='total'?(cnt(k)+ccnt(k)>=tg(k)+tcg(k)):cnt(k)>=tg(k);
   let t=new Date(now),cur=0;
-  if(cnt(t)<g)t=new Date(t.getTime()-WEEK);           // laufende Woche zählt erst, wenn das Ziel erreicht ist
-  while(ok(t)){cur++;t=new Date(t.getTime()-WEEK)}
-  // längste Serie
-  const keys=Object.keys(weeks).filter(k=>weeks[k]>=(weekGoals[k]||g)).sort();let best=0,run=0,prev=null;
+  if(!okK(wkey(t)))t=new Date(t.getTime()-WEEK);       // laufende Woche zählt erst, wenn das Ziel erreicht ist
+  while(okK(wkey(t))){cur++;t=new Date(t.getTime()-WEEK)}
+  const keys=[...new Set([...Object.keys(weeks),...Object.keys(cweeks)])].filter(okK).sort();let best=0,run=0,prev=null;
   keys.forEach(k=>{const d=new Date(k+'T00:00').getTime();run=(prev!==null&&Math.round((d-prev)/WEEK)===1)?run+1:1;best=Math.max(best,run);prev=d});
-  return {goal:g,thisWeek:cnt(now),cur,best:Math.max(best,cur)};
+  const nk=wkey(now);
+  return {goal:g,thisWeek:cnt(nk),cgoal:cg,cWeek:ccnt(nk),cur,best:Math.max(best,cur),mode:m,weekOk:okK(nk)};
 }
 function renderWeek(){
-  const s=streakInfo(),done=s.thisWeek>=s.goal,el=$('#weekCard');
+  const s=streakInfo(),el=$('#weekCard'),co=settings.cardioOn;
+  const done=co?s.weekOk:s.thisWeek>=s.goal;
   el.classList.toggle('done',done);
-  el.innerHTML=`<div class="wtop"><div><div class="wlabel">Diese Woche</div><div class="wcount">${s.thisWeek}<small> / ${s.goal} Trainings</small></div></div>
-    <div class="streak ${s.cur?'':'none'}">${s.cur?`🔥 ${s.cur} ${s.cur===1?'Woche':'Wochen'} in Folge`:'Noch keine Serie'}</div></div>
-    <div class="wdots">${Array.from({length:s.goal},(_,i)=>`<i class="${i<s.thisWeek?'on':''}"></i>`).join('')}</div>
+  const dots=(n,g)=>`<div class="wdots">${Array.from({length:g},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+  const streak=`<div class="streak ${s.cur?'':'none'}">${s.cur?`🔥 ${s.cur} ${s.cur===1?'Woche':'Wochen'} in Folge`:'Noch keine Serie'}</div>`;
+  if(!co){
+    el.innerHTML=`<div class="wtop"><div><div class="wlabel">Diese Woche</div><div class="wcount">${s.thisWeek}<small> / ${s.goal} Trainings</small></div></div>${streak}</div>
+    ${dots(s.thisWeek,s.goal)}
     <div class="wmsg">${done?'Wochenziel erreicht 🎉 Jedes weitere Training ist ein Bonus.':`Noch ${s.goal-s.thisWeek} Training${s.goal-s.thisWeek===1?'':'s'} bis zum Wochenziel. Kleine Schritte zählen.`}</div>`;
+    return;
+  }
+  const row=(lbl,n,g)=>`<div class="wrow"><span class="wl">${lbl}</span>${dots(n,g)}<b>${n} / ${g}</b></div>`;
+  const left=s.mode==='both'?[Math.max(0,s.goal-s.thisWeek)?`${s.goal-s.thisWeek} Training${s.goal-s.thisWeek===1?'':'s'}`:'',Math.max(0,s.cgoal-s.cWeek)?`${s.cgoal-s.cWeek} Cardio`:''].filter(Boolean).join(' und '):
+    s.mode==='total'?`${Math.max(0,s.goal+s.cgoal-s.thisWeek-s.cWeek)} Aktivität${s.goal+s.cgoal-s.thisWeek-s.cWeek===1?'':'en'}`:`${Math.max(0,s.goal-s.thisWeek)} Training${s.goal-s.thisWeek===1?'':'s'}`;
+  el.innerHTML=`<div class="wtop"><div class="wlabel">Diese Woche</div>${streak}</div>
+    ${row('Training',s.thisWeek,s.goal)}${row('Cardio',s.cWeek,s.cgoal)}
+    <div class="wmsg">${done?'Wochenziel erreicht 🎉 Alles Weitere ist ein Bonus.':`Noch ${left} bis zum Wochenziel.`}</div>`;
 }
 function weekMsg(){
   const s=streakInfo();
+  if(settings.cardioOn&&s.mode!=='training')return s.weekOk?`🎉 Wochenziel erreicht!${s.cur>1?` 🔥 ${s.cur} Wochen in Folge.`:''}`:`Diese Woche: ${s.thisWeek}/${s.goal} Training · ${s.cWeek}/${s.cgoal} Cardio.`;
   if(s.thisWeek===s.goal)return `🎉 Wochenziel erreicht! ${s.cur>1?`🔥 ${s.cur} Wochen in Folge.`:'Deine Serie läuft.'}`;
   if(s.thisWeek>s.goal)return `💪 ${s.thisWeek}. Training diese Woche – Ziel schon erreicht.`;
   return `Diese Woche: ${s.thisWeek} von ${s.goal} – noch ${s.goal-s.thisWeek}.`;
@@ -1900,6 +1950,7 @@ const b64e=str=>btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').repla
 const b64d=str=>decodeURIComponent(escape(atob(str.replace(/-/g,'+').replace(/_/g,'/'))));
 function shareText(h){
   const d=new Date(h.date),xn=h.exNotes||{},L=[];
+  if(isAct(h)){const A=ACTS[h.kind]||ACTS.other;L.push(`${A.i} ${A.n} · ${d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}`);L.push(actLine(h));if(h.note){L.push('');L.push('📝 '+h.note)}return L.join('\n')}
   L.push(`💪 ${MODES[h.mode].name}${h.detail?' ('+h.detail+')':''} · ${d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}`);
   L.push(`⏱ ${fmt(h.done)} min · ${resText(h)}${h.complete?'':' (abgebrochen)'}`);
   L.push(h.timerOnly?'Nur Timer':`Regionen: ${h.regions.map(regName).join(', ')} · Level: ${LEVELS[h.level]?.name||''}`);
@@ -1994,14 +2045,19 @@ let histAll=false;
 function renderHistory(){
   pruneHistory();
   const wk=Date.now()-7*864e5;
-  const week=history.filter(h=>new Date(h.date).getTime()>=wk);
-  $('#stats').innerHTML=`<div class="card"><b>${history.length}</b><span>Trainings gesamt</span></div>
-    <div class="card"><b>${week.length}</b><span>letzte 7 Tage</span></div>
+  const week=history.filter(h=>new Date(h.date).getTime()>=wk),acts=history.filter(isAct).length;
+  $('#stats').innerHTML=`<div class="card"><b>${history.length-acts}</b><span>Trainings gesamt</span></div>
+    <div class="card"><b>${acts?acts:week.length}</b><span>${acts?'Cardio gesamt':'letzte 7 Tage'}</span></div>
     <div class="card"><b>${Math.round(history.reduce((s,h)=>s+h.done,0)/60)}</b><span>Minuten gesamt</span></div>`;
   if(!history.length){$('#histList').innerHTML='<div class="empty">Noch keine Trainings gespeichert.<br>Dein erstes Training ist nur einen Tipp entfernt.<button class="btn primary" id="histStart">⚡ 5-Minuten-Training starten</button></div>';$('#histStart').onclick=()=>quickStart('kraft');return}
   const shown=histAll?history:history.slice(0,10),rest=history.length-shown.length;
   $('#histList').innerHTML=shown.map(h=>{
     const d=new Date(h.date);
+    if(isAct(h)){const A=ACTS[h.kind]||ACTS.other;return `<div class="card actcard" style="margin-bottom:10px">
+      <div class="row between"><div><span class="tag mode act">${A.i} ${A.n.toUpperCase()}</span></div><button class="iconbtn" data-del="${h.id}" aria-label="Löschen">✕</button></div>
+      <div style="margin-top:8px;font-weight:700">${d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})} · ${actLine(h)}</div>
+      ${h.note?`<div class="hnote">📝 ${esc(h.note)}</div>`:''}
+      <div class="hbtns"><button class="chip sm" data-actedit="${h.id}">✎ Bearbeiten</button><button class="chip sm" data-share="${h.id}">📤 Teilen</button></div></div>`}
     const res=resText(h),xn=h.exNotes||{};
     return `<div class="card" style="margin-bottom:10px">
       <div class="row between"><div><span class="tag mode">${MODES[h.mode].name}</span>${h.detail?`<span class="tag">${esc(h.detail)}</span>`:''}<span class="tag">${LEVELS[h.level]?.name||''}</span>${h.complete?'':'<span class="tag" style="color:var(--warn)">abgebrochen</span>'}</div>
@@ -2018,6 +2074,7 @@ function renderHistory(){
   $$('[data-rep]').forEach(b=>b.onclick=()=>repeatWorkout(history.find(h=>h.id===b.dataset.rep)));
   $$('[data-note]').forEach(b=>b.onclick=()=>editNotes(b.dataset.note,renderHistory));
   $$('[data-share]').forEach(b=>b.onclick=()=>shareEntry(b.dataset.share));
+  $$('[data-actedit]').forEach(b=>b.onclick=()=>activityDialog(b.dataset.actedit));
   $$('[data-del]').forEach(b=>b.onclick=()=>modal(`<h3>Training löschen?</h3><p class="muted">Das Training samt Notizen wird aus dem Verlauf entfernt.</p><button class="btn danger" data-a="y">Löschen</button><button class="btn ghost" data-a="n">Abbrechen</button>`,a=>{if(a==='y'){history=history.filter(h=>h.id!==b.dataset.del);store.set('fa_history',history);syncWeeks();renderWeek();renderHistory()}}));
 }
 
@@ -2087,9 +2144,18 @@ $('#btnResetEx').onclick=()=>modal(`<h3>Übungsliste zurücksetzen?</h3><p class
 const DAYS=[['MO','Mo'],['DI','Di'],['MI','Mi'],['DO','Do'],['FR','Fr'],['SA','Sa'],['SO','So']];
 const ICSDAY={MO:'MO',DI:'TU',MI:'WE',DO:'TH',FR:'FR',SA:'SA',SO:'SU'};
 function renderHabit(){
-  const s=streakInfo();
-  $('#habitBox').innerHTML=`<div class="toggle"><span>Wochenziel<br><span class="muted small">Diese Woche ${s.thisWeek} von ${s.goal} · Serie ${s.cur} · Beste ${s.best}</span></span><button class="chip" id="habitGoal" style="white-space:nowrap">${s.goal}× ✎</button></div>`;
+  const s=streakInfo(),S=settings;
+  $('#habitBox').innerHTML=`<div class="toggle"><span>Trainingsziel<br><span class="muted small">Diese Woche ${s.thisWeek} von ${s.goal} · Serie ${s.cur} · Beste ${s.best}</span></span><button class="chip" id="habitGoal" style="white-space:nowrap">${s.goal}× ✎</button></div>
+    <label class="toggle"><span>Cardio-Ziel<br><span class="muted small">Joggen, Rudern & Co. als eigenes Wochenziel</span></span><span class="sw"><input type="checkbox" id="cardioOn" ${S.cardioOn?'checked':''}><i></i></span></label>
+    ${S.cardioOn?`<div class="toggle"><span>Cardio pro Woche<br><span class="muted small">Diese Woche ${s.cWeek} von ${s.cgoal}</span></span><span class="gstep sm"><button id="cgM">−</button><b>${S.cardioGoal}</b><button id="cgP">+</button></span></div>
+    <div style="padding:12px 0 4px"><div class="muted small" style="margin-bottom:8px">Was zählt für die Serie?</div>
+    <div class="seg" id="streakSeg">${[['training','Nur Training'],['both','Beide Ziele'],['total','Alles zusammen']].map(([k,l])=>`<button data-sm="${k}" class="${(S.streakMode||'training')===k?'on':''}">${l}</button>`).join('')}</div>
+    <p class="muted small" style="margin:8px 0 0">${{training:'Die Woche zählt, wenn das Trainingsziel erreicht ist. Cardio ist ein Extra.',both:'Die Woche zählt nur, wenn Trainings- und Cardio-Ziel erreicht sind.',total:`Die Woche zählt bei ${S.weeklyGoal+S.cardioGoal} Aktivitäten insgesamt, egal ob Training oder Cardio.`}[S.streakMode||'training']}</p></div>`:''}`;
   $('#habitGoal').onclick=()=>{goalDialog();};
+  const save=()=>{store.set('fa_settings',settings);syncWeeks();renderWeek();renderHabit()};
+  $('#cardioOn').onchange=e=>{S.cardioOn=e.target.checked;save()};
+  if($('#cgM')){$('#cgM').onclick=()=>{S.cardioGoal=Math.max(1,S.cardioGoal-1);save()};$('#cgP').onclick=()=>{S.cardioGoal=Math.min(7,S.cardioGoal+1);save()}}
+  $$('#streakSeg button').forEach(b=>b.onclick=()=>{S.streakMode=b.dataset.sm;save()});
 }
 function renderCal(){
   const S=settings;
@@ -2360,6 +2426,82 @@ function renderOnb(){
 }
 $('#btnOnbAgain').onclick=showOnboarding;
 
+
+/* ===== App teilen ===== */
+const APP_URL='https://manuelle123456789.github.io/SteadyMove/';
+async function shareApp(){
+  const url=location.protocol.startsWith('http')?location.origin+location.pathname:APP_URL;
+  const text='SteadyMove – kurze Trainings, die in den Alltag passen.\n\nSo legst du die App auf den Home-Bildschirm: Link in Safari öffnen → Teilen → „Zum Home-Bildschirm“.';
+  try{if(navigator.share){await navigator.share({title:'SteadyMove',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const all=text+'\n\n'+url;
+  modal(`<div class="notebox"><h3>App teilen</h3><p class="nmeta">Text kopieren und z. B. per WhatsApp oder Mail senden.</p>
+    <textarea class="nf" id="appTxt" rows="7" readonly>${esc(all)}</textarea></div>
+    <button class="btn primary" id="appCopy">Text kopieren</button><button class="btn ghost" data-a="ok">Schließen</button>`);
+  $('#appCopy').onclick=async()=>{try{await navigator.clipboard.writeText(all);toast('Kopiert')}catch(e){$('#appTxt').select();toast('Text markiert – jetzt kopieren')}};
+}
+$('#btnShareApp').onclick=shareApp;
+
+
+/* ===== Aktivität eintragen: Zeit, Distanz, Pace (zwei ergeben das dritte) ===== */
+const parseT=v=>{v=String(v||'').trim();if(!v)return null;const p=v.split(':').map(Number);if(p.some(isNaN))return null;return p.reduce((a,x)=>a*60+x,0)||null};
+const digitsToT=d=>{d=d.replace(/\D/g,'').replace(/^0+(?=\d{3})/,'').slice(-6);if(!d)return '';if(d.length<=2)return d;const s=d.slice(-2),m=d.slice(-4,-2),h=d.slice(0,-4);return h?`${+h}:${m.padStart(2,'0')}:${s}`:`${+m}:${s}`};
+const parseKm=v=>{const x=parseFloat(String(v||'').replace(',','.'));return x>0?x:null};
+function activityDialog(editId){
+  const old=editId?history.find(h=>h.id===editId):null;
+  let kind=old?old.kind:(settings.lastAct||'run'),order=[];
+  const today=new Date();const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  modal(`<div class="notebox actdlg"><h3>${old?'Aktivität bearbeiten':'Aktivität eintragen'}</h3>
+    <div class="chips" id="akKind">${Object.entries(ACTS).map(([k,a])=>`<button class="chip sm" data-k="${k}">${a.i} ${a.n}</button>`).join('')}</div>
+    <label for="akDate">Datum</label><input class="nf" type="date" id="akDate" max="${iso(today)}" value="${old?iso(new Date(old.date)):iso(today)}">
+    <div class="akgrid">
+      <div><label for="akTime">Zeit</label><input class="nf" id="akTime" inputmode="numeric" placeholder="32:10"><small>h:min:s</small></div>
+      <div><label for="akDist">Distanz</label><input class="nf" id="akDist" inputmode="decimal" placeholder="5,2"><small>km</small></div>
+      <div><label for="akPace" id="akPaceL">Pace</label><input class="nf" id="akPace" inputmode="decimal" placeholder="6:11"><small id="akPU">/km</small></div>
+    </div>
+    <p class="nmeta" id="akHint">Zwei Werte eintragen – der dritte wird berechnet.</p>
+    <label for="akNote">Notiz (optional)</label><textarea class="nf" id="akNote" rows="2" placeholder="z. B. locker, Intervalle, Strecke">${esc(old?.note||'')}</textarea></div>
+    <button class="btn primary" id="akSave">Speichern</button><button class="btn ghost" data-a="x">Abbrechen</button>`);
+  $('#modal').classList.add('top');$('#modalBox').scrollTop=0;
+  const F={time:$('#akTime'),dist:$('#akDist'),pace:$('#akPace')};
+  const A=()=>ACTS[kind];
+  const val=f=>f==='time'?parseT(F.time.value):f==='dist'?parseKm(F.dist.value):A().speed?parseKm(F.pace.value):parseT(F.pace.value);
+  const setKind=k=>{kind=k;$$('#akKind .chip').forEach(c=>c.classList.toggle('on',c.dataset.k===k));
+    $('#akPaceL').textContent=A().speed?'Tempo':'Pace';$('#akPU').textContent=A().pl;F.pace.placeholder=A().speed?'24,5':k==='row'?'2:05':k==='swim'?'2:10':'6:11';F.pace.inputMode=A().speed?'decimal':'numeric';calc()};
+  function calc(){
+    $$('.akgrid .nf').forEach(i=>i.classList.remove('calc'));
+    if(order.length<2)return;const [a,b]=order.slice(0,2);if(!val(a)||!val(b))return;
+    const t=['time','dist','pace'].find(f=>f!==a&&f!==b);
+    const T=val('time'),D=val('dist'),P=val('pace'),u=A().pu;let out='';
+    if(t==='time'&&D&&P)out=hms(A().speed?D/P*3600:P*D/u);
+    if(t==='dist'&&T&&P)out=km(A().speed?P*T/3600:T/P*u);
+    if(t==='pace'&&T&&D)out=A().speed?(D/(T/3600)).toLocaleString('de-DE',{maximumFractionDigits:1}):hms(T/(D/u));
+    if(out){F[t].value=out;F[t].classList.add('calc')}
+  }
+  Object.entries(F).forEach(([f,el])=>el.oninput=()=>{
+    if((f==='time'||(f==='pace'&&!A().speed)))el.value=digitsToT(el.value);
+    order=order.filter(x=>x!==f);order.unshift(f);
+    el.classList.remove('calc');calc();
+  });
+  $$('#akKind .chip').forEach(c=>c.onclick=()=>setKind(c.dataset.k));
+  if(old){F.time.value=hms(old.done);if(old.dist)F.dist.value=km(old.dist);order=old.dist?['dist','time']:['time']}
+  setKind(kind);
+  $('#akSave').onclick=()=>{
+    const T=val('time'),D=val('dist');
+    if(!T){toast('Bitte Zeit eintragen – oder Distanz und Pace');return}
+    const dv=$('#akDate').value,now=new Date();let date=dv?new Date(dv+'T12:00'):now;
+    if(dv===iso(now))date=old&&iso(new Date(old.date))===dv?new Date(old.date):now;
+    const e=old||{id:uid(),mode:'activity',complete:true,exercises:[],regions:[],rounds:0};
+    Object.assign(e,{kind,done:Math.round(T),dist:D||null,note:$('#akNote').value.trim(),date:date.toISOString()});
+    if(!old)history.unshift(e);
+    history.sort((x,y)=>new Date(y.date)-new Date(x.date));
+    settings.lastAct=kind;store.set('fa_settings',settings);store.set('fa_history',history);
+    syncWeeks();renderWeek();$('#modal').classList.remove('on');
+    if($('#v-history').classList.contains('on'))renderHistory();
+    toast(`${A().i} ${A().n} gespeichert · ${actLine(e)}`);
+  };
+}
+$('#btnAct').onclick=()=>activityDialog();
+
 $('#btnTest').onclick=()=>{ensureAudio();SIG.go();setTimeout(SIG.halfRound,900);setTimeout(SIG.tick,1700);setTimeout(SIG.half,2400);setTimeout(SIG.end,3700)};
 /* ===== Export / Import ===== */
 function exportData(){
@@ -2424,7 +2566,7 @@ $('#btnClearHist').onclick=()=>modal(`<h3>Gesamten Verlauf löschen?</h3><button
 let toastT;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
 function modal(html,cb){
-  $('#modalBox').innerHTML=html;$('#modal').classList.add('on');
+  $('#modalBox').innerHTML=html;$('#modal').classList.remove('top');$('#modal').classList.add('on');
   $('#modalBox').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{$('#modal').classList.remove('on');cb&&cb(b.dataset.a)});
 }
 
@@ -2454,7 +2596,7 @@ $('#btnPasteShared').onclick=pasteShared;
 $('#exTabSearch').addEventListener('input',renderExercises);
 $('#exTabClear').onclick=()=>{$('#exTabSearch').value='';renderExercises()};
 /* ===== Updates: neue Version erkennen und automatisch neu laden ===== */
-const APP_VERSION='v62';
+const APP_VERSION='v65';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
