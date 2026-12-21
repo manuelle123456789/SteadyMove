@@ -308,6 +308,11 @@ html[data-theme=dark] #timer.rest,html[data-theme=dark] #timer.cool{background:#
 #timer .tstep{display:flex;gap:10px;justify-content:center;margin-top:12px}
 #timer .tstep button{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600}
 #timer .istep button{background:rgba(255,255,255,.14);color:#fff}
+/* ===== Verlauf-Filter ===== */
+.hfilter{display:flex;gap:8px;align-items:stretch;margin:10px 0 12px}
+.hfilter .seg{flex:1;margin:0}
+.hfilter select.nf{width:auto;max-width:44%;margin:0;border-radius:12px;background-color:var(--card);border:1px solid var(--line);color:var(--text);padding:9px 28px 9px 12px;font-size:14.5px;font-weight:600;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.stats .card.dim{opacity:.45}
 /* ===== Aktivitäten ===== */
 .actbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;font-size:16px;font-weight:700}
 .actbtn small{font-weight:500;color:var(--muted);font-size:12.5px}
@@ -519,8 +524,9 @@ html[data-theme=dark] #onb .obhead img,html[data-theme=dark] .inst img{box-shado
 <!-- ===== Verlauf ===== -->
 <section class="view" id="v-history"><div class="wrap">
   <div class="row between"><h1>Verlauf</h1><button class="chip sm" id="btnPasteShared">📥 Geteiltes öffnen</button></div>
+  <div class="hfilter"><div class="seg" id="hType"></div><select class="nf" id="hMonth" aria-label="Zeitraum"></select></div>
   <div class="stats" id="stats"></div>
-  <h2>Alle Trainings</h2>
+  <h2 id="histHead">Alle Einträge</h2>
   <div id="histList"></div>
 </div></section>
 
@@ -1860,7 +1866,7 @@ function finish(complete){
   }
 }
 /* ===== Aktivitäten (Joggen, Rudern …) ===== */
-const ACTS={run:{n:'Joggen',i:'🏃',pu:1,pl:'/km'},row:{n:'Rudern',i:'🚣',pu:.5,pl:'/500 m'},bike:{n:'Rad',i:'🚴',speed:true,pl:'km/h'},walk:{n:'Gehen',i:'🚶',pu:1,pl:'/km'},swim:{n:'Schwimmen',i:'🏊',pu:.1,pl:'/100 m'},other:{n:'Sonstiges',i:'✨',pu:1,pl:'/km'}};
+const ACTS={run:{n:'Joggen',i:'🏃',pu:1,pl:'/km'},row:{n:'Rudern',i:'🚣',pu:.5,pl:'/500\u00a0m'},bike:{n:'Rad',i:'🚴',speed:true,pl:'km/h'},walk:{n:'Gehen',i:'🚶',pu:1,pl:'/km'},swim:{n:'Schwimmen',i:'🏊',pu:.1,pl:'/100\u00a0m'},other:{n:'Sonstiges',i:'✨',pu:1,pl:'/km'}};
 const isAct=h=>h.mode==='activity';
 const trainings=()=>history.filter(h=>!isAct(h));
 function hms(sec){sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`}
@@ -1882,14 +1888,17 @@ function syncWeeks(){
   Object.entries(fresh).forEach(([k,v])=>{weeks[k]=kt(k)>=cutoff?v:Math.max(weeks[k]||0,v)}); // ältere: nie verlieren
   Object.keys(weeks).forEach(k=>{if(!weekGoals[k])weekGoals[k]=settings.weeklyGoal});
   weekGoals[wkey(Date.now())]=settings.weeklyGoal; // laufende Woche: immer das aktuelle Ziel
-  Object.keys({...weeks,...cweeks}).forEach(k=>{if(!weekCGoals[k])weekCGoals[k]=settings.cardioGoal});
-  weekCGoals[wkey(Date.now())]=settings.cardioGoal;
+  if(settings.cardioOn&&!settings.cardioSince){const first=history.filter(isAct).map(h=>wkey(h.date)).sort()[0];settings.cardioSince=first&&first<wkey(Date.now())?first:wkey(Date.now());store.set('fa_settings',settings)}
+  const since=settings.cardioSince||'9999';
+  Object.keys(weekCGoals).forEach(k=>{if(k<since)delete weekCGoals[k]});        // vor dem Cardio-Ziel gab es keine Cardio-Pflicht
+  Object.keys({...weeks,...cweeks}).forEach(k=>{if(k>=since&&!weekCGoals[k])weekCGoals[k]=settings.cardioGoal});
+  if(settings.cardioOn)weekCGoals[wkey(Date.now())]=settings.cardioGoal;
   store.set('fa_weeks',weeks);store.set('fa_weekGoals',weekGoals);store.set('fa_weekCGoals',weekCGoals);
 }
 const streakMode=()=>settings.cardioOn?settings.streakMode||'training':'training';
 function streakInfo(){
   const g=settings.weeklyGoal,cg=settings.cardioGoal,now=weekStart(Date.now()),m=streakMode();
-  const cnt=k=>weeks[k]||0,ccnt=k=>cweeks[k]||0,tg=k=>weekGoals[k]||g,tcg=k=>weekCGoals[k]||cg;
+  const since=settings.cardioSince||'9999',cnt=k=>weeks[k]||0,ccnt=k=>cweeks[k]||0,tg=k=>weekGoals[k]||g,tcg=k=>k<since?0:(weekCGoals[k]??cg);
   const okK=k=>m==='both'?(cnt(k)>=tg(k)&&ccnt(k)>=tcg(k)):m==='total'?(cnt(k)+ccnt(k)>=tg(k)+tcg(k)):cnt(k)>=tg(k);
   let t=new Date(now),cur=0;
   if(!okK(wkey(t)))t=new Date(t.getTime()-WEEK);       // laufende Woche zählt erst, wenn das Ziel erreicht ist
@@ -2049,16 +2058,28 @@ function editNotes(id,after){
 function closeTimer(){clearInterval(ticker);if(run&&!run.done)cancelAudio();run=null;unlockScreen();try{silentEl&&silentEl.pause()}catch(e){}$('#timer').className=''}
 
 /* ===== Verlauf (120 Tage) ===== */
-let histAll=false;
+let histAll=false,hType='all',hMonth='all';
+const mkey=d=>{d=new Date(d);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
 function renderHistory(){
   pruneHistory();
-  const wk=Date.now()-7*864e5;
-  const week=history.filter(h=>new Date(h.date).getTime()>=wk),acts=history.filter(isAct).length;
-  $('#stats').innerHTML=`<div class="card"><b>${history.length-acts}</b><span>Workouts gesamt</span></div>
-    <div class="card"><b>${acts?acts:week.length}</b><span>${acts?'Cardio gesamt':'letzte 7 Tage'}</span></div>
-    <div class="card"><b>${Math.round(history.reduce((s,h)=>s+h.done,0)/60)}</b><span>Minuten gesamt</span></div>`;
+  // Filter: Art und Monat
+  const months=[...new Set(history.map(h=>mkey(h.date)))].sort().reverse();
+  if(hMonth!=='all'&&!months.includes(hMonth))hMonth='all';
+  $('#hMonth').innerHTML=`<option value="all">Alle Monate</option>`+months.map(m=>`<option value="${m}" ${m===hMonth?'selected':''}>${new Date(m+'-01T12:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</option>`).join('');
+  $('#hMonth').onchange=e=>{hMonth=e.target.value;histAll=false;renderHistory()};
+  $('#hType').innerHTML=[['all','Alle'],['work','Workouts'],['cardio','Cardio']].map(([k,l])=>`<button data-ht="${k}" class="${hType===k?'on':''}">${l}</button>`).join('');
+  $$('#hType button').forEach(b=>b.onclick=()=>{hType=b.dataset.ht;histAll=false;renderHistory()});
+  const inM=history.filter(h=>hMonth==='all'||mkey(h.date)===hMonth);
+  const sel=inM.filter(h=>hType==='all'||(hType==='cardio'?isAct(h):!isAct(h)));
+  const nW=inM.filter(h=>!isAct(h)).length,nC=inM.filter(isAct).length,kmSum=inM.filter(isAct).reduce((s,h)=>s+(h.dist||0),0);
+  const mins=Math.round(sel.reduce((s,h)=>s+h.done,0)/60);
+  $('#stats').innerHTML=`<div class="card ${hType==='cardio'?'dim':''}"><b>${nW}</b><span>Workouts</span></div>
+    <div class="card ${hType==='work'?'dim':''}"><b>${nC}</b><span>Cardio${kmSum?` · ${km(kmSum)} km`:''}</span></div>
+    <div class="card"><b>${mins}</b><span>Minuten${hType==='all'?'':hType==='work'?' Workouts':' Cardio'}</span></div>`;
+  $('#histHead').textContent=(hType==='all'?'Alle Einträge':hType==='work'?'Workouts':'Cardio')+(hMonth==='all'?'':' · '+new Date(hMonth+'-01T12:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'}))+` (${sel.length})`;
+  if(history.length&&!sel.length){$('#histList').innerHTML='<div class="empty">Keine Einträge für diese Auswahl.</div>';return}
   if(!history.length){$('#histList').innerHTML='<div class="empty">Noch keine Trainings gespeichert.<br>Dein erstes Training ist nur einen Tipp entfernt.<button class="btn primary" id="histStart">⚡ 5-Minuten-Training starten</button></div>';$('#histStart').onclick=()=>quickStart('kraft');return}
-  const shown=histAll?history:history.slice(0,10),rest=history.length-shown.length;
+  const shown=histAll?sel:sel.slice(0,10),rest=sel.length-shown.length;
   $('#histList').innerHTML=shown.map(h=>{
     const d=new Date(h.date);
     if(isAct(h)){const A=ACTS[h.kind]||ACTS.other;return `<div class="card actcard" style="margin-bottom:10px">
@@ -2075,8 +2096,8 @@ function renderHistory(){
       ${h.exercises.length?`<ul class="hex">${h.exercises.map((x,i)=>`<li>${esc(x).replace(/ · (▲ gesteigert|▼ erleichtert)(.*)$/,' <span class="stepmark">$1$2</span>')}${xn[i]?` <b>· ${esc(xn[i])}</b>`:''}</li>`).join('')}</ul>`:''}
       ${h.note?`<div class="hnote">📝 ${esc(h.note)}</div>`:''}
       <div class="hbtns">${h.plan?`<button class="chip sm" data-rep="${h.id}">↻ Wiederholen</button>`:''}<button class="chip sm" data-share="${h.id}">📤 Teilen</button><button class="chip sm" data-note="${h.id}">📝 ${h.note||Object.keys(xn).length?'Notiz bearbeiten':'Notiz / Gewichte'}</button></div></div>`}).join('')
-    +(rest>0?`<button class="btn ghost histmore" id="histMore">▾ ${rest} ältere Training${rest===1?'':'s'} anzeigen</button>`:'')
-    +(histAll&&history.length>10?`<button class="btn ghost histmore" id="histLess">▴ Nur die letzten 10 anzeigen</button>`:'');
+    +(rest>0?`<button class="btn ghost histmore" id="histMore">▾ ${rest} ältere Einträge anzeigen</button>`:'')
+    +(histAll&&sel.length>10?`<button class="btn ghost histmore" id="histLess">▴ Nur die letzten 10 anzeigen</button>`:'');
   const hm=$('#histMore');if(hm)hm.onclick=()=>{histAll=true;renderHistory()};
   const hl=$('#histLess');if(hl)hl.onclick=()=>{histAll=false;renderHistory();window.scrollTo(0,0)};
   $$('[data-rep]').forEach(b=>b.onclick=()=>repeatWorkout(history.find(h=>h.id===b.dataset.rep)));
@@ -2161,7 +2182,7 @@ function renderHabit(){
     <p class="muted small" style="margin:8px 0 0">${{training:'Die Woche zählt, wenn das Workout-Ziel erreicht ist. Cardio ist ein Extra.',both:'Die Woche zählt nur, wenn Workout- und Cardio-Ziel erreicht sind.',total:`Die Woche zählt bei ${S.weeklyGoal+S.cardioGoal} Aktivitäten insgesamt, egal ob Workout oder Cardio.`}[S.streakMode||'training']}</p></div>`:''}`;
   const save=()=>{store.set('fa_settings',settings);syncWeeks();renderWeek();renderHabit()};
   $('#tgM').onclick=()=>{S.weeklyGoal=Math.max(1,S.weeklyGoal-1);save()};$('#tgP').onclick=()=>{S.weeklyGoal=Math.min(7,S.weeklyGoal+1);save()};
-  $('#cardioOn').onchange=e=>{S.cardioOn=e.target.checked;save()};
+  $('#cardioOn').onchange=e=>{S.cardioOn=e.target.checked;if(S.cardioOn&&!S.cardioSince)S.cardioSince=wkey(Date.now());save()};
   if($('#cgM')){$('#cgM').onclick=()=>{S.cardioGoal=Math.max(1,S.cardioGoal-1);save()};$('#cgP').onclick=()=>{S.cardioGoal=Math.min(7,S.cardioGoal+1);save()}}
   $$('#streakSeg button').forEach(b=>b.onclick=()=>{S.streakMode=b.dataset.sm;save()});
 }
@@ -2614,7 +2635,7 @@ $('#btnPasteShared').onclick=pasteShared;
 $('#exTabSearch').addEventListener('input',renderExercises);
 $('#exTabClear').onclick=()=>{$('#exTabSearch').value='';renderExercises()};
 /* ===== Updates: neue Version erkennen und automatisch neu laden ===== */
-const APP_VERSION='v69';
+const APP_VERSION='v70';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
