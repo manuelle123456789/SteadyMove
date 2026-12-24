@@ -896,6 +896,11 @@ if(store.get('fa_defv',1)<9){ // Doppelungen zusammenführen
   exercises=exercises.filter(e=>!MERGE[e.name]||!exercises.some(x=>x.name===MERGE[e.name]));
   store.set('fa_defv',9);store.set('fa_exercises',exercises);
 }
+if(store.get('fa_defv',1)<10){ // Suchbegriffe für Klassiker
+  const AL={'Unterarmstütz':'plank unterarmstütz','Hoher Stütz':'high plank','Seitstütz (je Seite)':'side plank','Kniebeugen':'squat','Liegestütze':'push-up pushup','Ausfallschritte':'lunge','Hampelmänner':'jumping jacks','Glute Bridges':'hüftheben brücke bridge','Wandsitzen':'wall sit'};
+  exercises.forEach(e=>{const a=AL[e.name];if(a&&!(e.alias||'').includes(a))e.alias=((e.alias||'')+' '+a).trim()});
+  store.set('fa_defv',10);store.set('fa_exercises',exercises);
+}
 exercises.forEach(e=>{if(e.core===undefined&&CORE_MAP[e.name]){e.core=CORE_MAP[e.name]}});
 const VALID_EQ=EQUIP.map(q=>q.id);
 exercises=exercises.filter(e=>(e.equip||[]).every(q=>VALID_EQ.includes(q)));store.set('fa_exercises',exercises);
@@ -1109,16 +1114,54 @@ const FAMILIES=[[/liegestütz|push-up/i,'push'],[/presse|press(?!\w)|floor press
 function family(e){for(const [re,k] of FAMILIES)if(re.test(e.name))return k;return 'n:'+e.name}
 const patternKey=r=>r==='bauch'?(e=>e.core||family(e)):r==='core'?(e=>e.stab||family(e)):family;
 function quotas(k,n){return Array.from({length:k},(_,i)=>Math.floor(n/k)+(i<n%k?1:0))}
+/* ===== Auswahl: Klassiker bevorzugt, verschiedene Reize, keine doppelten Bewegungsmuster ===== */
+const WARMUP=['Bend and Reach','Squat Bender','High Jumper','Front Kick mit Zehentippen','Straddle Run','Half Jacks'];
+const EXPLOSIVE={test:n=>/sprung|sprünge|jump|hops|skater|frog|tuck|plyo/i.test(n)&&!/ohne sprung/i.test(n)};
+function stimKey(r,e){
+  let f=family(e);if(/bear|bären/i.test(e.name))f='bear';if(f.startsWith('n:'))f='other';
+  if(r==='bauch')return e.core||f;
+  if(r==='core')return e.stab||f;
+  if(r==='ruecken'){if(/bird dog/i.test(e.name))return 'stab';return {backext:'ext',pull:'pull',hinge:'hinge'}[f]||f}
+  if(r==='beine'||r==='po'){if(EXPLOSIVE.test(e.name))return 'jump';if(f==='glute')return /bridge|hip thrust/i.test(e.name)?'bridge':'glute-iso';return f}
+  return f;
+}
+function exWeight(e,r){
+  let w=CLASSICS.includes(e.name)?4.5:(e.mil&&MILITARY_EXERCISES.some(m=>m.name===e.name))?0.8:1.5;
+  if(r!=='ganzkoerper'&&e.regions[0]!==r)w*=0.25;          // Region nur nebenbei trainiert → selten
+  if(r==='ruecken'&&family(e)==='push')w*=0.2;               // Liegestütz-Varianten sind keine Rückenübung
+  return w;
+}
+function wpick(list,wf){const ws=list.map(wf),t=ws.reduce((a,b)=>a+b,0);let x=Math.random()*t;for(let i=0;i<list.length;i++){x-=ws[i];if(x<=0)return list[i]}return list[list.length-1]}
 function pickExercises(regions,n){
-  const q=quotas(regions.length,n),used=new Set(),groups=regions.map(()=>[]);
-  const poolOf=r=>diversify(poolFor(r),patternKey(r));
-  regions.forEach((r,i)=>{for(const e of poolOf(r)){if(groups[i].length>=q[i])break;if(!used.has(e.id)){used.add(e.id);groups[i].push({e,r})}}});
+  const q=quotas(regions.length,n),used=new Set(),famUsed=new Set(),groups=regions.map(()=>[]);
+  const legsOnly=regions.some(r=>r==='beine'||r==='po')&&!regions.some(r=>r==='cardio'||r==='ganzkoerper');
+  let jumps=0,eqCount=0,bwCount=0;const wantEq=config.equip.length>0;
+  const cand=r=>exercises.filter(e=>usable(e)&&!WARMUP.includes(e.name)&&(r==='ganzkoerper'?true:e.regions.includes(r)));
+  function pickOne(r,keysUsed){
+    const all=cand(r).filter(e=>!used.has(e.id));
+    const fits=[ // schrittweise lockern, falls zu wenig Auswahl
+      e=>!keysUsed.has(stimKey(r,e))&&!famUsed.has(/bear|bären/i.test(e.name)?'bear':family(e))&&!(legsOnly&&jumps>=1&&EXPLOSIVE.test(e.name)),
+      e=>!famUsed.has(family(e))&&!(legsOnly&&jumps>=1&&EXPLOSIVE.test(e.name)),
+      e=>!keysUsed.has(stimKey(r,e)),
+      ()=>true];
+    for(const f of fits){
+      let c=all.filter(f);
+      if(r==='ganzkoerper'){const gk=c.filter(e=>e.regions.includes('ganzkoerper'));if(gk.length)c=gk}
+      if(!c.length)continue;
+      return wpick(c,e=>{let w=exWeight(e,r);if(wantEq){const eq=needs(e).length>0;if(eq&&eqCount<bwCount)w*=2;if(!eq&&bwCount<eqCount)w*=2}return w});
+    }
+    return null;
+  }
+  const keys=regions.map(()=>new Set());
+  const take=(i,e)=>{const r=regions[i];used.add(e.id);famUsed.add(/bear|bären/i.test(e.name)?'bear':family(e));keys[i].add(stimKey(r,e));if(EXPLOSIVE.test(e.name))jumps++;needs(e).length?eqCount++:bwCount++;groups[i].push({e,r})};
+  // reihum füllen, damit sich die Regionen abwechseln
+  const max=Math.max(...q);
+  for(let j=0;j<max;j++)regions.forEach((r,i)=>{if(groups[i].length<q[i]){const e=pickOne(r,keys[i]);if(e)take(i,e)}});
   // Region hat zu wenige Übungen → mit Übungen der anderen gewählten Regionen auffüllen
-  let short=n-groups.reduce((s,g)=>s+g.length,0);
-  regions.forEach((r,i)=>{for(const e of poolFor(r)){if(short<=0)break;if(!used.has(e.id)){used.add(e.id);groups[i].push({e,r});short--}}});
-  // Im Wechsel anordnen: Bauch, Schulter, Bauch, Schulter …
-  const out=[],max=Math.max(0,...groups.map(g=>g.length));
-  for(let j=0;j<max;j++)groups.forEach(g=>{if(g[j])out.push(g[j])});
+  let short=n-groups.reduce((s,g)=>s+g.length,0),guard=0;
+  while(short>0&&guard++<n*regions.length){regions.forEach((r,i)=>{if(short<=0)return;const e=pickOne(r,keys[i]);if(e){take(i,e);short--}})}
+  const out=[],mx=Math.max(0,...groups.map(g=>g.length));
+  for(let j=0;j<mx;j++)groups.forEach(g=>{if(g[j])out.push(g[j])});
   return out;
 }
 function repsFor(e,w){
@@ -1305,11 +1348,28 @@ function hay(e){
   return norm([e.name,...e.regions.map(regName),...needs(e).map(eqName),needs(e).length?'':'ohne gerät körpergewicht frei',
     e.core?CORE_TYPES[e.core]:'',e.stab?STAB_TYPES[e.stab]:'',SYN[f]||'',e.hard?'anspruchsvoll schwer':'',e.reha?'reha leicht anfänger einstieg sanft':'',e.mil?'military militär army military-calisthenics':'',e.alias||'',!(e.equip||[]).length?'calisthenics körpergewicht bodyweight':''].join(' '));
 }
+/* Klassiker zuerst: je weiter vorn, desto klassischer */
+const CLASSICS=['Liegestütze','Kniebeugen','Sit-ups','Crunches','Unterarmstütz','Ausfallschritte','Hampelmänner','Burpees','Glute Bridges','Seitstütz (je Seite)',
+  'Mountain Climbers','Beinheben','Superman','Bird Dog','Dead Bug','Russian Twists','Bicycle Crunches','Wandsitzen','Knie-Liegestütze','Dips am Stuhl','Wadenheben',
+  'Jump Squats','Hoher Stütz','Step-ups (je Seite)','Skipping (High Knees)','Flutter Kicks','Reverse Crunches','V-Ups','Breite Liegestütze','Enge Liegestütze',
+  'Squat Thrusts','Plank Shoulder Taps','Bear Crawl','Pike Push-ups','Laufen auf der Stelle','Kettlebell Swings','Goblet Squat','Seilspringen','Band Rudern','Einbeiniges Kreuzheben (je Seite)'];
+function exRank(words){
+  const q=words.join(' '),ci=n=>{const i=CLASSICS.indexOf(n);return i<0?999:i};
+  const diff=e=>{const c=chainOf(e);return (e.reha?0:e.hard?2:1)+(c?c.i/10:0.5)};
+  // Suche nach einer Körperregion (z. B. „Bauch“): Übungen dieser Region zuerst, egal ob das Wort im Namen steht
+  const reg=q.length>=3?REGIONS.find(r=>norm(r.name).startsWith(q)||norm(r.name)===q):null;
+  const wp=(n,w)=>(' '+n).includes(' '+w); // Wortanfang, damit „rücken“ nicht in „drücken“ trifft
+  const key=e=>{const n=norm(e.name);
+    const al=norm(e.alias||'');
+    const t1=!q?0:reg?(e.regions.includes(reg.id)?0:2):(n.startsWith(q)||(al&&wp(al,q)))?0:words.every(w=>wp(n,w))?1:2;
+    return [t1,ci(e.name),diff(e),needs(e).length]};
+  return (a,b)=>{const A=key(a),B=key(b);for(let i=0;i<A.length;i++)if(A[i]!==B[i])return A[i]-B[i];return a.name.localeCompare(b.name,'de')};
+}
 function renderSearch(){
   const q=norm($('#exSearch').value).trim(),words=q.split(/\s+/).filter(Boolean);
   const inPlan=new Set(current.items.map(x=>x.ex.id));
   let list=exercises.filter(e=>{const h=hay(e);return words.every(w=>h.includes(w))});
-  list.sort((a,b)=>{const an=words.every(w=>norm(a.name).includes(w)),bn=words.every(w=>norm(b.name).includes(w));return (bn-an)||a.name.localeCompare(b.name,'de')});
+  list.sort(exRank(words));
   $('#exResults').innerHTML=`<button class="btn ghost" id="btnNewEx" style="margin-bottom:8px">＋ Eigene Übung erstellen${words.length?` „${esc($('#exSearch').value.trim())}“`:''}</button><div class="rcount">${list.length} Übung${list.length===1?'':'en'}${words.length?' passend':' – tippe, um zu filtern'}</div>`+
     (list.length?`<div class="card" style="padding:4px 14px"><ul class="exlist" id="resUl">${list.map(e=>exRow({name:e.name,
       sub:`<span class="rtags">${e.reha?'<span class="tag" style="color:var(--accent);border-color:var(--accent)">Reha</span>':''}${e.regions.map(r=>`<span class="tag">${regName(r)}</span>`).join('')}${needs(e).map(q=>`<span class="tag" style="color:var(--warn)">${eqName(q)}</span>`).join('')}</span>`,
@@ -2112,7 +2172,7 @@ let newUnit='wdh',newRegs=[],newEq=[],newCore=null,newStab=null,exFilter='all',e
 function renderExercises(){
   const cnt=id=>exercises.filter(e=>e.regions.includes(id)).length;
   const words=norm($('#exTabSearch').value).trim().split(/\s+/).filter(Boolean);
-  const list=exercises.filter(e=>(exFilter==='all'||e.regions.includes(exFilter)||needs(e).includes(exFilter)||(exFilter==='kg'&&!needs(e).length))&&(!words.length||(h=>words.every(w=>h.includes(w)))(hay(e)))).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const list=exercises.filter(e=>(exFilter==='all'||e.regions.includes(exFilter)||needs(e).includes(exFilter)||(exFilter==='kg'&&!needs(e).length))&&(!words.length||(h=>words.every(w=>h.includes(w)))(hay(e)))).sort(exRank(words));
   $('#exGroups').innerHTML=`<div class="chips" style="margin-top:14px"><button class="chip sm ${exFilter==='all'?'on':''}" data-f="all">Alle (${exercises.length})</button>${REGIONS.map(r=>`<button class="chip sm ${exFilter===r.id?'on':''}" data-f="${r.id}">${r.name} (${cnt(r.id)})</button>`).join('')}</div>
     <div class="chips" style="margin-top:8px"><button class="chip sm ${exFilter==='kg'?'on':''}" data-f="kg">Körpergewicht (${exercises.filter(e=>!needs(e).length).length})</button>${EQUIP.map(q=>`<button class="chip sm ${exFilter===q.id?'on':''}" data-f="${q.id}">${q.name} (${exercises.filter(e=>needs(e).includes(q.id)).length})</button>`).join('')}</div>
     <div class="card" style="margin-top:12px"><ul class="exlist" id="exUl">${list.length?list.map(e=>exRow({name:e.name,sub:`<span class="rtags">${e.reha?'<span class="tag" style="color:var(--accent);border-color:var(--accent)">Reha</span>':''}${e.regions.map(id=>`<span class="tag">${regName(id)}</span>`).join('')}${needs(e).map(q=>`<span class="tag" style="color:var(--warn)">${eqName(q)}</span>`).join('')}${e.core&&CORE_TYPES[e.core]?`<span class="tag" style="color:var(--rest)">${CORE_TYPES[e.core]}</span>`:''}${e.stab&&STAB_TYPES[e.stab]&&e.regions.includes('core')?`<span class="tag" style="color:#6A4FB3">${STAB_TYPES[e.stab]}</span>`:''}${e.hard?'<span class="tag" style="color:#B3261E">anspruchsvoll</span>':''}</span>`,
@@ -2635,7 +2695,7 @@ $('#btnPasteShared').onclick=pasteShared;
 $('#exTabSearch').addEventListener('input',renderExercises);
 $('#exTabClear').onclick=()=>{$('#exTabSearch').value='';renderExercises()};
 /* ===== Updates: neue Version erkennen und automatisch neu laden ===== */
-const APP_VERSION='v70';
+const APP_VERSION='v72';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
