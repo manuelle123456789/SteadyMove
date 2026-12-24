@@ -300,6 +300,10 @@ html[data-theme=dark] .modal{background:rgba(0,8,20,.65)}
 html[data-theme=dark] [style*="#6A4FB3"]{color:#B9A6F0!important}
 html[data-theme=dark] #timer.rest,html[data-theme=dark] #timer.cool{background:#011A36}
 
+/* ===== Verschieben ===== */
+#planList li{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#planList li.dragging{background:var(--card);border-radius:14px;box-shadow:0 10px 28px rgba(2,35,71,.22);transform:scale(1.02);list-style:none;opacity:.97}
+#planList li.dragph{list-style:none;border:2px dashed var(--accent);border-radius:14px;background:var(--soft);margin:4px 0}
 /* ===== Steigern ===== */
 .hex .stepmark{display:block;color:var(--accent);font-size:13px;font-weight:600}
 .istep{display:flex;align-items:center;gap:8px;margin-top:10px}
@@ -1454,8 +1458,51 @@ function exRow({num,name,sub,right,desc,extra='',more=''}){
   return `<li class="exi${hd?' hasdesc':''}"><div class="exline">${num!=null?`<span class="num">${num}</span>`:''}<span class="name">${esc(name)}${sub?`<small>${sub}</small>`:''}</span>${right?`<span class="reps">${right}</span>`:''}${extra}</div>${hd?`<div class="desc">${esc(desc||'')}${more}</div>`:''}</li>`;
 }
 function bindDesc(root){
-  root.querySelectorAll('li.hasdesc').forEach(li=>li.onclick=e=>{if(e.target.closest('button'))return;li.classList.toggle('open')});
+  root.querySelectorAll('li.hasdesc').forEach(li=>li.onclick=e=>{if(e.target.closest('button')||dragJustEnded)return;li.classList.toggle('open')});
 }
+
+/* ===== Übungen im Plan per langem Drücken verschieben ===== */
+let dragJustEnded=false,dragActive=false;
+document.addEventListener('touchmove',e=>{if(dragActive)e.preventDefault()},{passive:false});
+document.addEventListener('click',e=>{if(dragJustEnded){e.stopPropagation();e.preventDefault()}},true); // Klick nach dem Loslassen nicht weitergeben
+function enableDrag(ul){
+  [...ul.children].forEach(li=>{
+    li.addEventListener('pointerdown',e=>{
+      if(e.button>0||e.target.closest('button'))return;
+      const sx=e.clientX,sy=e.clientY,id=e.pointerId;let timer,started=false,ph,offY,items,from;
+      const cancel=()=>{clearTimeout(timer);li.removeEventListener('pointermove',move);li.removeEventListener('pointerup',up);li.removeEventListener('pointercancel',up)};
+      const start=()=>{
+        started=true;dragActive=true;from=[...ul.children].indexOf(li);
+        const r=li.getBoundingClientRect();offY=sy-r.top;
+        ph=document.createElement('li');ph.className='dragph';ph.style.height=r.height+'px';
+        li.parentNode.insertBefore(ph,li);
+        Object.assign(li.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',zIndex:70});
+        li.classList.add('dragging');try{li.setPointerCapture(id)}catch(_){}
+        if(navigator.vibrate)navigator.vibrate(15);
+      };
+      const move=ev=>{
+        if(!started){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>8)cancel();return}
+        ev.preventDefault();li.style.top=(ev.clientY-offY)+'px';
+        const sibs=[...ul.children].filter(x=>x!==li&&x!==ph);
+        let before=null;for(const x of sibs){const r=x.getBoundingClientRect();if(ev.clientY<r.top+r.height/2){before=x;break}}
+        if(before)ul.insertBefore(ph,before);else ul.appendChild(ph);
+        // am Rand automatisch scrollen
+        if(ev.clientY<90)scrollBy(0,-12);else if(ev.clientY>innerHeight-150)scrollBy(0,12);
+      };
+      const up=()=>{
+        cancel();if(!started)return;
+        const to=[...ul.children].filter(x=>x!==li).indexOf(ph);
+        ph.remove();li.removeAttribute('style');li.classList.remove('dragging');dragActive=false;
+        dragJustEnded=true;setTimeout(()=>dragJustEnded=false,350);
+        if(to>=0&&to!==from){const it=current.items.splice(from,1)[0];current.items.splice(to,0,it);buildPhases(current)}
+        setTimeout(renderPlan,0);
+      };
+      timer=setTimeout(start,380);
+      li.addEventListener('pointermove',move);li.addEventListener('pointerup',up);li.addEventListener('pointercancel',up);
+    });
+  });
+}
+
 function renderPlan(){
   const w=current,m=MODES[w.mode];
   $('#planTitle').textContent=`${m.name} · ${w.mode==='mobility'?`≈ ${Math.max(1,Math.round(w.total/60))} min`:w.mode==='sets'?`${w.setCount} Sätze · ≈ ${Math.max(1,Math.round(w.total/60))} min`:(w.mode==='tabata'||w.mode==='zirkel')?fmt(w.total)+' min':w.minutes+' min'}`;
@@ -1466,7 +1513,7 @@ function renderPlan(){
     tabata:`${w.tabRounds} Runden × ${w.tabWork} s maximal / ${w.tabRest} s Pause, Übungen im Wechsel.`,
     mobility:`${w.items.length} Übungen: erst lockernde Bewegungen, dann Dehnungen mit ${w.mobHold} s Haltezeit, je ${MOB_GAP} s zum Wechseln. Tippe auf eine Übung für die Ausführung.`,
     sets:`${w.items.length} Übungen, je ${w.setCount} Sätze, ${fmtInt(w.setRest)} Pause. ${w.setOrder==='round'?'Im Wechsel: alle Übungen nacheinander, dann Pause.':'Übung für Übung: erst alle Sätze, dann die nächste Übung.'} Nach jedem Satz tippst du auf „Satz fertig“.`}[w.mode];
-  $('#planDesc').textContent=reg+(w.mode==='mobility'?'. ':' · '+LEVELS[w.level].name+'. ')+desc+(w.mode==='mobility'||w.timerOnly?'':' Tippe auf eine Übung, um sie zu steigern oder leichter zu machen.');
+  $('#planDesc').textContent=reg+(w.mode==='mobility'?'. ':' · '+LEVELS[w.level].name+'. ')+desc+(w.mode==='mobility'||w.timerOnly?'':' Tippe auf eine Übung, um sie zu steigern oder leichter zu machen. Lange drücken zum Verschieben.');
   const last=(w.shared&&!w.shared.isPlan?w.shared:null)||(w.planId?history.find(h=>h.planId===w.planId):null),lx=(last&&last.exNotes)||{};
   const sp=w.savedId?saved.find(x=>x.id===w.savedId):null,pn=w.planNote||(sp&&sp.note)||'';
   $('#planLast').innerHTML=(w.planName||pn)?`<div class="lastres plan">${w.planName?`<b>${esc(w.planName)}</b>`:''}${w.fromShare?' · 📨 erhalten':sp?' · 💾 gespeichert':''}${pn?`<br><span>📝 ${esc(pn)}</span>`:''}</div>`:'';
@@ -1485,6 +1532,7 @@ function renderPlan(){
   bindDesc($('#planList'));
   $$('[data-swap]').forEach(b=>b.onclick=()=>swapItem(+b.dataset.swap));
   bindSteppers($('#planList'),current,false);
+  enableDrag($('#planList'));
   if(stepOpen!=null){const li=$('#planList').children[stepOpen];if(li)li.classList.add('open');stepOpen=null}
   if(w.items.length<w.wanted)toast(`Nur ${w.items.length} passende Übungen vorhanden`);
   w.wanted=w.items.length;
@@ -2695,7 +2743,7 @@ $('#btnPasteShared').onclick=pasteShared;
 $('#exTabSearch').addEventListener('input',renderExercises);
 $('#exTabClear').onclick=()=>{$('#exTabSearch').value='';renderExercises()};
 /* ===== Updates: neue Version erkennen und automatisch neu laden ===== */
-const APP_VERSION='v72';
+const APP_VERSION='v73';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
