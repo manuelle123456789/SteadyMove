@@ -116,6 +116,19 @@ nav.tabs button.on{color:var(--accent)}
 .exlist li .ii{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}.exlist li.open .ii{color:var(--accent)}
 .exlist li .desc{display:none;margin:-4px 0 12px 40px;padding:10px 12px;border-radius:10px;background:var(--card2);color:#3A4A5C;font-size:14px;line-height:1.45}
 .exlist li.open .desc{display:block}
+.exlist li .desc{white-space:pre-line}
+.ylist{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.ygen{background:var(--card2);border-radius:14px;padding:14px;margin-top:14px}
+.ytype{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ytype button{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 22px 12px 12px;color:inherit;font:inherit;position:relative}
+.ytype button b{display:block;font-size:15.5px}.ytype button span{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.3}
+.ytype button.on{border-color:var(--accent);background:var(--soft)}.ytype button.on::after{content:'✓';position:absolute;top:8px;right:10px;color:var(--accent);font-weight:800}
+.ylist>.tlbl{color:var(--muted)}
+.yseq{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;color:inherit;font:inherit}
+.yseq.on{border-color:var(--accent);background:var(--soft)}
+.yseq .yt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.yseq .yt b{font-size:16px}.yseq .yt em{font-style:normal;color:var(--accent);font-weight:700;white-space:nowrap}
+.yseq .ym{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.yseq .yd{display:block;font-size:13.5px;margin-top:6px;line-height:1.35}
+#yTp button{line-height:1.2;padding-top:8px;padding-bottom:8px}
 #timer .exlist li .desc{background:rgba(255,255,255,.1);color:#E6ECF2}
 .rtags{margin-top:3px}
 .rtags .tag{margin:2px 4px 0 0}
@@ -485,6 +498,7 @@ html[data-theme=dark] #onb .obhead img,html[data-theme=dark] .inst img{box-shado
     <div class="spanel" data-p="reg"><div class="chips" id="regions"></div></div>
     <div class="spanel" data-p="mode"><div class="modes" id="modes"></div><button class="linkbtn" id="modeInfo" style="margin-top:6px">ⓘ Modi ausführlich erklärt</button></div>
     <div class="spanel" data-p="time"><div class="card" id="timeBox"></div></div>
+    <div class="spanel" data-p="ylvl"><div class="card" id="yLvlBox"></div></div>
     <div class="spanel" data-p="count"><div class="card" id="exCountCard"><div class="row between"><span class="val" id="lblEx"></span><span class="muted small" id="lblSplit" style="text-align:right"></span></div><div id="slExWrap"></div></div></div>
     <div class="spanel" data-p="opt"><div id="eqLvSec" class="on">
       <h2>Hilfsmittel</h2>
@@ -537,10 +551,11 @@ html[data-theme=dark] #onb .obhead img,html[data-theme=dark] .inst img{box-shado
 <!-- ===== Übungen ===== -->
 <section class="view" id="v-ex"><div class="wrap">
   <h1>Übungen</h1>
-  <p class="muted small" style="margin-top:-6px">Alle Übungen, die in Trainings vorkommen können. Mit ✎ bearbeiten, unten eigene hinzufügen.</p>
+  <div class="seg" id="exKind" style="margin-top:4px"><button data-k="ex" class="on">Übungen</button><button data-k="yoga">🧘 Yoga-Haltungen</button></div>
+  <p class="muted small" id="exIntro" style="margin-top:10px">Alle Übungen, die in Trainings vorkommen können. Mit ✎ bearbeiten, unten eigene hinzufügen.</p>
   <div class="sfield" style="margin-top:12px"><span>🔍</span><input id="exTabSearch" type="search" placeholder="Übung suchen, z. B. Liegestütz, Rücken, Kettlebell, Rotation" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="exTabClear" aria-label="Suche leeren" style="display:block">✕</button></div>
   <div id="exGroups"></div>
-  <h2 id="formHead">Übung hinzufügen</h2>
+  <div id="exEdit"><h2 id="formHead">Übung hinzufügen</h2>
   <div class="card" id="exForm">
     <input class="field" id="newName" placeholder="Name, z. B. Kniebeugen">
     <textarea class="field" id="newDesc" rows="2" placeholder="Kurze Erklärung (optional)" style="margin-top:8px;resize:vertical;-webkit-user-select:text;user-select:text"></textarea>
@@ -557,7 +572,7 @@ html[data-theme=dark] #onb .obhead img,html[data-theme=dark] .inst img{box-shado
     <button class="btn ghost" id="btnAddEx" style="margin-top:12px">+ Hinzufügen</button>
     <button class="btn ghost" id="btnCancelEdit" style="margin-top:8px;display:none;background:none;color:var(--muted)">Abbrechen</button>
   </div>
-  <button class="btn danger" id="btnResetEx" style="margin-top:20px">Übungsliste auf Standard zurücksetzen</button>
+  <button class="btn danger" id="btnResetEx" style="margin-top:20px">Übungsliste auf Standard zurücksetzen</button></div>
 </div></section>
 
 <!-- ===== Einstellungen ===== -->
@@ -707,7 +722,7 @@ const MOB_DRILLS = [
 ].map(d=>({...d,dyn:true}));
 const MOB_POOL=[...MOB_DRILLS,...STRETCHES];
 const MOB_GAP=5; // Wechselzeit zwischen den Übungen
-const mobDur=(ex,w)=>ex.dyn||ex===BREATH||ex.name===BREATH.name?ex.sec:(w.mobHold||30);
+const mobDur=(ex,w)=>ex.yoga||ex.dyn||ex===BREATH||ex.name===BREATH.name?ex.sec:(w.mobHold||30);
 const mobFind=name=>MOB_POOL.find(x=>x.name===name)||(name===BREATH.name?BREATH:null);
 function pickMobility(regions,minutes,hold){
   const all=REGIONS.map(r=>r.id).filter(id=>id!=='ganzkoerper');
@@ -731,6 +746,166 @@ function pickMobility(regions,minutes,hold){
   if(breath)out.push({ex:BREATH,reg:'ganzkoerper',reps:null});
   return out;
 }
+
+/* ===== Yoga: Haltungen mit Stufen & feste Abfolgen =====
+   b = Atemzüge (Stufe Normal), side = je Seite, fix = feste Dauer in s,
+   flow = {sec pro Runde, steps}, m = Hinweis je Stufe, v = andere Haltung je Stufe */
+const BREATH_S=6,YOGA_GAP=4,YT=['anf','mit','fort'];
+const YOGA_TEMPO={kurz:{n:'Kurz',b:'3 Atemzüge',f:.6,r:-1,x:.7},normal:{n:'Normal',b:'5 Atemzüge',f:1,r:0,x:1},lang:{n:'Lang',b:'8 Atemzüge',f:1.6,r:1,x:1.4}};
+const YOGA_FOCUS={mob:'Dehnung & Mobilität',kraft:'Kraft & Balance',ruhe:'Entspannung'};
+const YOGA_POSES={
+  sitz:{n:'Bequemer Sitz & Atmung',s:'Sukhasana',fix:60,d:'Im Schneidersitz aufrecht sitzen, eventuell auf einem Kissen, damit die Knie tiefer als die Hüfte sind. Hände auf den Knien, Augen schließen. Gleichmäßig durch die Nase ein- und ausatmen.',c:'Lange Wirbelsäule, Schultern sinken.'},
+  wechsel:{n:'Wechselatmung',s:'Nadi Shodhana',fix:120,d:'Aufrecht sitzen. Mit dem rechten Daumen das rechte Nasenloch schließen, links einatmen. Links mit dem Ringfinger schließen, rechts ausatmen, rechts einatmen, wechseln, links ausatmen. Das ist eine Runde.',c:'Langsam und ohne Anstrengung atmen.'},
+  berg:{n:'Berghaltung',s:'Tadasana',b:5,d:'Füße hüftbreit oder geschlossen, Gewicht gleichmäßig auf beiden Füßen. Knie weich, Becken neutral, Scheitel zieht nach oben. Schultern sinken, Arme hängen locker.',c:'Fest stehen, ruhig atmen.'},
+  vbeuge:{n:'Stehende Vorwärtsbeuge',s:'Uttanasana',b:5,d:'Aus der Hüfte nach vorn beugen, der Oberkörper hängt locker. Knie so weit beugen, dass der Rücken lang bleibt. Kopf und Nacken entspannen.',c:'Bewegung kommt aus der Hüfte, nicht aus dem Rücken.',m:{anf:'Knie deutlich gebeugt, Hände auf die Schienbeine',fort:'Beine gestreckt, Handflächen neben die Füße'}},
+  hund:{n:'Herabschauender Hund',s:'Adho Mukha Svanasana',b:5,d:'Aus dem Vierfüßlerstand die Hüfte nach hinten oben schieben, bis der Körper ein umgedrehtes V bildet. Hände schulterbreit, Finger gespreizt, Fersen Richtung Boden.',c:'Langer Rücken ist wichtiger als gestreckte Beine.',m:{anf:'Knie deutlich gebeugt, Fersen dürfen hoch',fort:'Ein Bein zur Decke heben, Seiten wechseln'}},
+  katzekuh:{n:'Katze-Kuh',s:'Marjaryasana–Bitilasana',b:8,d:'Vierfüßlerstand, Hände unter den Schultern, Knie unter der Hüfte. Einatmend Brustbein nach vorn, Bauch sinkt (Kuh). Ausatmend Rücken rund, Kinn zur Brust (Katze). Im Atemrhythmus wechseln.',c:'Bewegung Wirbel für Wirbel, im eigenen Atem.'},
+  kind:{n:'Kindhaltung',s:'Balasana',b:8,d:'Aus dem Fersensitz den Oberkörper nach vorn auf die Oberschenkel legen, Stirn am Boden. Arme lang nach vorn oder neben den Körper. In den Rücken atmen.',c:'Ruhepause – jederzeit möglich.'},
+  faden:{n:'Faden einfädeln',s:'Parsva Balasana',b:5,side:true,d:'Aus dem Vierfüßlerstand einen Arm unter dem Körper zur anderen Seite durchschieben, Schulter und Schläfe sinken zum Boden. Die andere Hand stützt oder streckt nach vorn.',c:'Hüfte bleibt über den Knien.'},
+  krieger1:{n:'Krieger I',s:'Virabhadrasana I',b:5,side:true,d:'Großer Schritt nach hinten, hinterer Fuß etwa 45° ausgedreht. Becken zeigt nach vorn, vorderes Knie über dem Knöchel beugen. Arme über den Kopf strecken.',c:'Hintere Ferse fest am Boden.',m:{anf:'Kürzerer Schritt, Hände an die Hüfte',fort:'Tiefer beugen, Hände über dem Kopf zusammen'}},
+  krieger2:{n:'Krieger II',s:'Virabhadrasana II',b:5,side:true,d:'Weiter Schritt, vorderer Fuß zeigt nach vorn, hinterer quer. Vorderes Knie über dem Knöchel beugen, Arme auf Schulterhöhe ausbreiten, Blick über die vordere Hand.',c:'Das Knie kippt nicht nach innen.',m:{anf:'Kürzerer Schritt, Knie nur leicht beugen',fort:'Oberschenkel fast waagerecht'}},
+  krieger3:{n:'Krieger III',s:'Virabhadrasana III',b:5,side:true,d:'Auf einem Bein stehen, Oberkörper nach vorn neigen und das hintere Bein heben, bis beide eine Linie parallel zum Boden bilden. Arme nach vorn oder neben den Körper.',c:'Beide Hüftknochen zeigen zum Boden.',m:{anf:'Hände an eine Stuhllehne oder Wand',mit:'Hände vor der Brust',fort:'Arme lang nach vorn strecken'}},
+  dreieck:{n:'Dreieck',s:'Utthita Trikonasana',b:5,side:true,d:'Beine weit, vorderer Fuß zeigt nach vorn. Oberkörper über das vordere Bein zur Seite schieben, untere Hand ans Schienbein, obere Hand zur Decke. Beide Flanken bleiben lang.',c:'Nicht nach vorn einknicken, Brust öffnen.',m:{anf:'Untere Hand auf den Oberschenkel oder einen Block',fort:'Hand flach außen neben den Fuß'}},
+  gdreieck:{n:'Gedrehtes Dreieck',s:'Parivrtta Trikonasana',b:5,side:true,d:'Etwas kürzerer Stand als beim Dreieck, Hüfte zeigt nach vorn. Die Gegenhand neben den vorderen Fuß, Oberkörper aufdrehen, obere Hand zur Decke.',c:'Drehung aus dem Brustkorb, Hüfte bleibt gerade.',m:{anf:'Hand auf Block oder Schienbein, vorderes Knie leicht gebeugt'}},
+  seitwinkel:{n:'Seitlicher Winkel',s:'Utthita Parsvakonasana',b:5,side:true,d:'Aus Krieger II den Unterarm auf den vorderen Oberschenkel legen. Den oberen Arm schräg über das Ohr strecken – eine Linie von der Fußkante bis zu den Fingern.',c:'Vorderes Knie über dem Knöchel.',m:{fort:'Untere Hand außen neben den vorderen Fuß'}},
+  pyramide:{n:'Pyramide',s:'Parsvottanasana',b:5,side:true,d:'Ein Fuß vorn, einer hinten, Hüfte zeigt nach vorn. Mit langem Rücken über das vordere Bein beugen, Hände neben dem Fuß oder an den Schienbeinen.',c:'Hüfte gerade, Rücken lang.',m:{anf:'Hände auf Blöcke oder die Oberschenkel',fort:'Hände hinter dem Rücken in Gebetshaltung'}},
+  graetsche:{n:'Weite Grätsche, Vorbeuge',s:'Prasarita Padottanasana',b:6,d:'Beine weit auseinander, Füße parallel. Mit langem Rücken nach vorn beugen, Hände unter die Schultern auf den Boden, Kopf sinkt Richtung Boden.',c:'Gewicht eher auf den Fußballen.',m:{anf:'Hände auf Blöcke oder einen Stuhl',fort:'Scheitel zum Boden, Hände an die großen Zehen'}},
+  baum:{n:'Baum',s:'Vrksasana',b:6,side:true,d:'Auf einem Bein stehen, die andere Fußsohle an Wade oder Oberschenkel legen – nie ans Knie. Hände vor der Brust oder über dem Kopf, Blick auf einen festen Punkt.',c:'Becken bleibt gerade, Standbein aktiv.',m:{anf:'Fuß am Knöchel, Zehen bleiben am Boden',fort:'Augen schließen'}},
+  stuhl:{n:'Stuhlhaltung',s:'Utkatasana',b:5,d:'Füße hüftbreit, Knie beugen, als würdest du dich auf einen Stuhl setzen. Arme über den Kopf, Gewicht auf den Fersen, Brust hebt sich.',c:'Knie bleiben hinter den Zehen.',m:{anf:'Weniger tief, Hände vor der Brust',fort:'Tiefer, Füße geschlossen'}},
+  ausfall:{n:'Tiefer Ausfallschritt',s:'Anjaneyasana',b:5,side:true,d:'Ein Fuß vorn, hinteres Knie am Boden. Das Becken sinkt nach vorn unten, Arme über den Kopf. Dehnt den Hüftbeuger des hinteren Beins.',c:'Vorderes Knie nicht über die Zehen schieben.',m:{anf:'Decke unters Knie, Hände auf den Oberschenkel',fort:'Leichte Rückbeuge, Blick nach oben'}},
+  hausfall:{n:'Hoher Ausfallschritt',s:'Ashta Chandrasana',b:5,side:true,d:'Wie der tiefe Ausfallschritt, aber das hintere Knie ist gehoben und das hintere Bein gestreckt. Arme über dem Kopf, Oberkörper aufrecht.',c:'Hintere Ferse schiebt nach hinten.',m:{anf:'Hinteres Knie ablegen'}},
+  adler:{n:'Adler',s:'Garudasana',b:5,side:true,d:'Knie leicht beugen, ein Bein über das andere schlagen und den Fuß hinter die Wade haken. Arme vor der Brust überkreuzen, Ellbogen auf Schulterhöhe heben.',c:'Hüfte sinkt, Oberkörper aufrecht.',m:{anf:'Zehen des oberen Beins bleiben am Boden',fort:'Tiefer sinken, Ellbogen zu den Knien'}},
+  taenzer:{n:'Tänzer',s:'Natarajasana',b:5,side:true,d:'Auf einem Bein stehen, den anderen Fuß hinten greifen. Fuß gegen die Hand drücken und den Oberkörper nach vorn neigen, freier Arm nach vorn.',c:'Knie des Standbeins nicht durchdrücken.',m:{anf:'Mit der freien Hand an der Wand abstützen',fort:'Fuß höher, Oberkörper fast waagerecht'}},
+  halbmond:{n:'Halbmond',s:'Ardha Chandrasana',b:5,side:true,d:'Aus dem Dreieck das Gewicht aufs vordere Bein, untere Hand etwa 30 cm vor den Fuß. Hinteres Bein waagerecht heben, Hüfte und Brust zur Seite öffnen, oberer Arm zur Decke.',c:'Standbein gestreckt, nicht überstrecken.',m:{anf:'Untere Hand auf einen Block, Rücken an der Wand',fort:'Blick zur oberen Hand'}},
+  grosszeh:{n:'Hand zum großen Zeh',s:'Utthita Hasta Padangusthasana',b:5,side:true,d:'Auf einem Bein stehen, das andere Knie heben und den großen Zeh greifen. Bein nach vorn strecken, Oberkörper bleibt aufrecht.',c:'Aufrecht bleiben statt Bein durchzustrecken.',m:{anf:'Knie gebeugt halten, Hand ans Knie',fort:'Bein danach zur Seite öffnen'}},
+  girlande:{n:'Girlande (tiefe Hocke)',s:'Malasana',b:6,d:'Füße etwas breiter als hüftbreit, Zehen leicht nach außen. Tief in die Hocke sinken, Hände vor der Brust, Ellbogen drücken die Knie sanft nach außen.',c:'Brust hebt sich, Rücken lang.',m:{anf:'Zusammengerollte Decke unter die Fersen'}},
+  brett:{n:'Brett',s:'Phalakasana',b:5,d:'Hoher Liegestütz, Hände unter den Schultern. Der Körper bildet eine gerade Linie vom Kopf bis zu den Fersen, Bauch fest.',c:'Hüfte weder hoch noch durchhängen.',m:{anf:'Knie am Boden',fort:'Ein Bein anheben, Seiten wechseln'}},
+  chaturanga:{n:'Chaturanga',s:'Chaturanga Dandasana',b:3,d:'Aus dem Brett nach vorn schieben und mit eng am Körper geführten Ellbogen halb absenken, bis die Oberarme parallel zum Boden sind. Körper bleibt gerade.',c:'Schultern nicht tiefer als die Ellbogen.',m:{anf:'Knie ablegen, nur ein Stück absenken',fort:'5 Atemzüge unten halten'}},
+  seitbrett:{n:'Seitstütz',s:'Vasisthasana',b:4,side:true,d:'Aus dem Brett auf eine Hand drehen, Füße übereinander, obere Hand zur Decke. Der Körper bildet eine Linie, Hüfte bleibt oben.',c:'Stützhand unter der Schulter.',m:{anf:'Unteres Knie am Boden',fort:'Oberes Bein anheben'}},
+  delfin:{n:'Delfin',s:'Ardha Pincha Mayurasana',b:6,d:'Unterarme schulterbreit am Boden, Finger verschränkt. Hüfte nach oben schieben wie im herabschauenden Hund, Füße ein Stück heranlaufen. Vorstufe zum Kopfstand.',c:'Schultern weg von den Ohren, Kopf frei.',m:{anf:'Knie gebeugt'}},
+  kopfstand:{n:'Kopfstand',s:'Salamba Sirsasana',b:10,d:'Unterarme am Boden, Finger verschränkt, Hinterkopf in die Hände. Hüfte über die Schultern laufen, dann die Beine kontrolliert heben. Das Gewicht liegt auf den Unterarmen, nicht auf dem Kopf.',c:'Bei Nackenschmerzen sofort abbrechen. Anfangs an der Wand üben.',v:{anf:'kind',mit:'delfin'}},
+  kraehe:{n:'Krähe',s:'Bakasana',b:4,d:'Aus der Hocke die Hände schulterbreit aufsetzen, Knie hoch an die Oberarme. Gewicht nach vorn verlagern, bis die Füße abheben. Blick nach vorn, nicht nach unten.',c:'Kissen vor den Kopf legen.',v:{anf:'girlande'},m:{mit:'Erst einen Fuß lösen, dann den anderen',fort:'Arme strecken'}},
+  boot:{n:'Boot',s:'Navasana',b:5,d:'Im Sitzen leicht zurücklehnen, Beine anheben, bis der Körper ein V bildet. Arme parallel zum Boden nach vorn, Brust hebt sich.',c:'Rücken lang, nicht rund werden.',m:{anf:'Knie gebeugt, Hände an die Kniekehlen',fort:'Beine gestreckt'}},
+  schiefe:{n:'Schiefe Ebene',s:'Purvottanasana',b:4,d:'Im Sitzen die Hände hinter dem Po aufsetzen, Finger zeigen zu den Füßen. Hüfte heben, bis der Körper eine Linie bildet, Kopf in Verlängerung.',c:'Po aktiv, Brust öffnet sich.',m:{anf:'Knie gebeugt (umgekehrter Tisch)'}},
+  kobra:{n:'Kobra',s:'Bhujangasana',b:5,d:'Bauchlage, Hände neben der Brust. Mit Rückenkraft Kopf und Brust anheben, Ellbogen bleiben leicht gebeugt und nah am Körper. Schambein bleibt am Boden.',c:'Nacken lang, Schultern weg von den Ohren.',m:{anf:'Sphinx: Unterarme bleiben am Boden',fort:'Hände kurz vom Boden lösen'}},
+  hundauf:{n:'Heraufschauender Hund',s:'Urdhva Mukha Svanasana',b:3,d:'Aus der Bauchlage die Arme strecken und die Brust nach vorn oben schieben. Nur Hände und Fußrücken berühren den Boden, Oberschenkel sind angehoben.',c:'Schultern über den Händen, nicht hochziehen.',v:{anf:'kobra'}},
+  heuschrecke:{n:'Heuschrecke',s:'Salabhasana',b:5,d:'Bauchlage, Arme neben dem Körper. Brust, Arme und Beine gleichzeitig vom Boden heben, Blick zum Boden.',c:'Länge statt Höhe.',m:{anf:'Nur die Beine oder nur den Oberkörper heben',fort:'Hände hinter dem Rücken verschränken'}},
+  bogen:{n:'Bogen',s:'Dhanurasana',b:5,d:'Bauchlage, Knie beugen und die Fußgelenke von außen greifen. Füße in die Hände drücken, dadurch heben sich Brust und Oberschenkel.',c:'Knie nicht weiter als hüftbreit.',m:{anf:'Halber Bogen: nur ein Bein greifen, Seiten wechseln'}},
+  kamel:{n:'Kamel',s:'Ustrasana',b:5,d:'Aufrecht knien, Knie hüftbreit. Hände an den unteren Rücken, Hüfte nach vorn schieben, Brust heben und nach hinten öffnen.',c:'Nacken nicht abknicken lassen.',m:{anf:'Hände bleiben am unteren Rücken',fort:'Hände an die Fersen'}},
+  taube:{n:'Taube',s:'Eka Pada Rajakapotasana',b:8,side:true,d:'Aus dem Hund ein Knie hinter das Handgelenk bringen, Unterschenkel schräg ablegen, das andere Bein lang nach hinten. Becken gerade, Oberkörper aufrecht oder nach vorn abgelegt.',c:'Kein Druck im Knie – sonst Figur 4 in Rückenlage.',m:{anf:'Rückenlage: Knöchel aufs Knie, Bein zur Brust ziehen',fort:'Oberkörper nach vorn auf die Unterarme'}},
+  eidechse:{n:'Eidechse',s:'Utthan Pristhasana',b:6,side:true,d:'Aus dem tiefen Ausfallschritt beide Hände innen neben den vorderen Fuß setzen. Becken sinkt, das vordere Knie darf leicht nach außen.',c:'Ruhig in die Hüfte atmen.',m:{anf:'Hinteres Knie ablegen, Hände auf Blöcke',fort:'Unterarme zum Boden'}},
+  schmetterling:{n:'Schmetterling',s:'Baddha Konasana',b:8,d:'Im Sitzen die Fußsohlen aneinander legen, Knie sinken nach außen. Füße umfassen, aufrecht sitzen oder mit langem Rücken nach vorn neigen.',c:'Knie nicht nach unten drücken.',m:{anf:'Kissen unter Po oder Knie'}},
+  sitzvbeuge:{n:'Sitzende Vorwärtsbeuge',s:'Paschimottanasana',b:8,d:'Beine gestreckt nach vorn. Einatmend lang machen, ausatmend aus der Hüfte nach vorn über die Beine neigen. Hände an Schienbeine oder Füße.',c:'Lieber Knie beugen als Rücken rund.',m:{anf:'Knie gebeugt, Handtuch um die Füße',fort:'Hände um die Fußsohlen'}},
+  kopfknie:{n:'Kopf zum Knie',s:'Janu Sirsasana',b:6,side:true,d:'Ein Bein gestreckt, die andere Fußsohle innen an den Oberschenkel. Oberkörper zum gestreckten Bein drehen und mit langem Rücken nach vorn neigen.',c:'Bauchnabel Richtung Knie, nicht der Kopf.',m:{anf:'Gestrecktes Knie leicht gebeugt'}},
+  drehsitz:{n:'Halber Drehsitz',s:'Ardha Matsyendrasana',b:6,side:true,d:'Im Sitzen einen Fuß außen neben das andere Knie stellen. Mit langem Rücken zum aufgestellten Knie drehen, Gegenarm umfasst das Knie oder drückt dagegen.',c:'Erst lang machen, dann drehen.',m:{anf:'Unteres Bein gestreckt lassen',fort:'Ellbogen außen ans Knie, Hände in Gebetshaltung'}},
+  bruecke:{n:'Brücke',s:'Setu Bandha Sarvangasana',b:6,d:'Rückenlage, Füße hüftbreit nah am Po. Becken heben, bis Knie, Hüfte und Schultern eine Linie bilden. Hände unter dem Rücken verschränken.',c:'Knie zeigen nach vorn, nicht nach außen.',m:{anf:'Arme neben dem Körper, weniger hoch',fort:'Ein Bein zur Decke strecken, Seiten wechseln'}},
+  rad:{n:'Rad',s:'Urdhva Dhanurasana',b:4,d:'Rückenlage, Füße aufgestellt, Hände neben den Ohren, Finger zeigen zu den Schultern. Becken und Brust heben, Arme strecken.',c:'Nur mit warmem Körper.',v:{anf:'bruecke',mit:'bruecke'}},
+  schulterstand:{n:'Schulterstand',s:'Salamba Sarvangasana',b:10,d:'Aus der Rückenlage die Beine über den Kopf schwingen, Hände stützen den Rücken. Beine senkrecht nach oben strecken. Gewicht auf den Schultern, nicht auf dem Nacken.',c:'Kopf nicht drehen. Gefaltete Decke unter die Schultern.',v:{anf:'beinewand'},m:{mit:'Halber Schulterstand: Beine schräg über dem Kopf'}},
+  pflug:{n:'Pflug',s:'Halasana',b:6,d:'Aus dem Schulterstand die gestreckten Beine hinter den Kopf ablegen. Hände stützen den Rücken oder liegen verschränkt am Boden.',c:'Nicht zur Seite schauen.',v:{anf:'kniebrust'},m:{mit:'Füße auf einem Stuhl hinter dem Kopf ablegen'}},
+  fisch:{n:'Fisch',s:'Matsyasana',b:5,d:'Rückenlage, Hände unter dem Po. Auf die Unterarme stützen, Brust heben und den Kopf sanft nach hinten ablegen. Ausgleich zu Schulterstand und Pflug.',c:'Kaum Gewicht auf dem Kopf.',m:{anf:'Kissen unter den Rücken, Kopf ablegen'}},
+  beinewand:{n:'Beine an der Wand',s:'Viparita Karani',b:12,d:'Mit dem Po nah an die Wand, Beine an der Wand hochlegen. Arme locker neben dem Körper, Augen schließen.',c:'Ganz loslassen.'},
+  kniebrust:{n:'Knie zur Brust',s:'Apanasana',b:6,d:'Rückenlage, beide Knie umarmen und sanft zur Brust ziehen. Leicht hin und her schaukeln, um den unteren Rücken zu massieren.',c:'Schultern bleiben am Boden.'},
+  ldrehung:{n:'Liegende Drehung',s:'Supta Matsyendrasana',b:6,side:true,d:'Rückenlage, Knie angewinkelt zur Seite sinken lassen, Arme ausgebreitet. Kopf zur anderen Seite drehen.',c:'Schultern bleiben am Boden.'},
+  baby:{n:'Glückliches Baby',s:'Ananda Balasana',b:6,d:'Rückenlage, Knie zu den Achseln ziehen und die Füße von außen greifen. Fußsohlen zeigen zur Decke, sanft hin und her wiegen.',c:'Kreuzbein bleibt am Boden.',m:{anf:'Kniekehlen statt Füße greifen'}},
+  savasana:{n:'Endentspannung',s:'Savasana',fix:180,d:'Rückenlage, Beine leicht geöffnet, Arme neben dem Körper, Handflächen nach oben. Augen schließen und den Körper Stück für Stück loslassen. Atem fließen lassen.',c:'Nichts mehr tun, nur liegen.'},
+  sonneA:{n:'Sonnengruß A',s:'Surya Namaskar A',flow:{sec:50,steps:['Berg','Arme hoch','Vorbeuge','Halb aufrichten','Brett','Chaturanga','Heraufschauender Hund','Herabschauender Hund (5 Atemzüge)','Nach vorn','Arme hoch','Berg']},d:'Ein fließender Ablauf, jede Bewegung mit einem Atemzug. Einatmen bei öffnenden, ausatmen bei beugenden Bewegungen.',c:'Im eigenen Atem bleiben, nicht hetzen.',m:{anf:'Knie im Brett ablegen, Kobra statt heraufschauender Hund, nach vorn gehen',fort:'Nach hinten ins Brett und nach vorn springen'}},
+  sonneB:{n:'Sonnengruß B',s:'Surya Namaskar B',flow:{sec:80,steps:['Stuhl','Vorbeuge','Halb aufrichten','Brett','Chaturanga','Heraufschauender Hund','Hund','Krieger I rechts','Chaturanga','Heraufschauender Hund','Hund','Krieger I links','Chaturanga','Heraufschauender Hund','Hund (5 Atemzüge)','Nach vorn','Stuhl']},d:'Wie Sonnengruß A, ergänzt um Stuhlhaltung und Krieger I auf beiden Seiten. Kräftigt Beine, Schultern und Rumpf.',c:'Jede Bewegung ein Atemzug.',m:{anf:'Knie im Brett ablegen, Kobra statt heraufschauender Hund',fort:'Springend wechseln'}},
+  sonneS:{n:'Sonnengruß (12 Positionen)',s:'Surya Namaskar',flow:{sec:60,steps:['Gebetshaltung','Arme hoch, leichte Rückbeuge','Vorbeuge','Ausfallschritt rechts zurück','Brett','Knie, Brust, Kinn ab','Kobra','Herabschauender Hund','Ausfallschritt rechts vor','Vorbeuge','Arme hoch','Gebetshaltung']},d:'Der klassische Sonnengruß mit 12 Positionen. In der nächsten Runde das andere Bein zuerst nach hinten setzen.',c:'Ruhig und gleichmäßig atmen.',m:{anf:'Knie im Ausfallschritt ablegen',fort:'Heraufschauender Hund statt Kobra'}},
+  mond:{n:'Mondgruß',s:'Chandra Namaskar',flow:{sec:70,steps:['Berg','Seitbeuge rechts & links','Göttin (breite Hocke)','Stern','Dreieck','Pyramide','Tiefer Ausfallschritt','Seitliche Hocke','Girlande','… zur anderen Seite']},d:'Ein ruhiger, seitlicher Ablauf, der die Hüfte öffnet und beruhigt. Gut am Abend.',c:'Langsam fließen, Atem führt.',m:{anf:'Seitliche Hocke nur halb tief'}}
+};
+/* Abfolgen · lv = empfohlene Stufe, f = Fokus */
+const YOGA_SEQ=[
+  {id:'morgen',n:'Morgen-Flow',lv:'anf',f:['mob'],d:'Sanft wach werden: Wirbelsäule bewegen, Beine strecken, Atmung vertiefen.',
+   p:[['sitz',{fix:60}],'katzekuh','kind','hund','vbeuge',['sonneA',{r:2}],'krieger1','baum',['savasana',{fix:90}]]},
+  {id:'abend',n:'Abend-Entspannung',lv:'anf',f:['ruhe','mob'],d:'Runterfahren mit Mondgruß, langen Dehnungen und viel Ruhe am Boden.',
+   p:[['sitz',{fix:60}],'katzekuh','faden',['mond',{r:2}],'kind','schmetterling','sitzvbeuge','ldrehung','kniebrust','beinewand',['savasana',{fix:180}]]},
+  {id:'sonne',n:'Sonnengruß-Serie',lv:'mit',f:['kraft'],d:'Sonnengruß A und B im Fluss – wärmt auf, kräftigt und bringt den Kreislauf in Schwung.',
+   p:['berg',['sonneA',{r:4}],['sonneB',{r:3}],'krieger2','dreieck','vbeuge','kind',['savasana',{fix:120}]]},
+  {id:'huefte',n:'Hüfte & Rücken öffnen',lv:'anf',f:['mob'],d:'Für lange Sitztage: Hüftbeuger, Gesäß und Wirbelsäule werden beweglicher.',
+   p:['katzekuh','faden','kind','hund','ausfall','eidechse','taube','hund','girlande','schmetterling','kopfknie','sitzvbeuge','drehsitz','bruecke','ldrehung','baby',['savasana',{fix:180}]]},
+  {id:'kraft',n:'Kraft-Flow',lv:'mit',f:['kraft'],d:'Stehende Haltungen, Stütz und Rumpf – Yoga, das richtig fordert.',
+   p:[['sonneA',{r:3}],['sonneB',{r:2}],'stuhl','hausfall','krieger2','seitwinkel','krieger3','brett','seitbrett','chaturanga','boot','heuschrecke','bruecke','kind',['savasana',{fix:120}]]},
+  {id:'balance',n:'Balance & Core',lv:'fort',f:['kraft'],d:'Gleichgewicht und Körpermitte: einbeinige Haltungen, Stütz und Armbalance.',
+   p:['berg',['sonneA',{r:3}],'baum','adler','krieger3','halbmond','taenzer','grosszeh','brett','seitbrett','boot','delfin','kraehe','kind',['savasana',{fix:150}]]},
+  {id:'sivkurz',n:'Sivananda-Grundreihe kurz',lv:'mit',f:['mob','kraft'],d:'Die klassische Reihenfolge der 12 Grundhaltungen in kompakter Form. Den Kopfstand gibt es nur auf Stufe Fortgeschritten.',
+   p:[['wechsel',{fix:120}],['sonneS',{r:4}],'kopfstand','kind','schulterstand','pflug','fisch','sitzvbeuge','kobra','heuschrecke','bogen','kind','drehsitz','kraehe','vbeuge','dreieck',['savasana',{fix:240}]]},
+  {id:'ashtanga',n:'Ashtanga-Kurzform',lv:'fort',f:['kraft'],d:'Sonnengrüße und Stehhaltungen aus der Ashtanga-Tradition, jeweils 5 Atemzüge, mit Umkehrhaltungen zum Abschluss.',
+   p:[['sonneA',{r:5}],['sonneB',{r:3}],'grosszeh','dreieck','gdreieck','seitwinkel','graetsche','pyramide','boot','bruecke','schulterstand','pflug','fisch','sitzvbeuge',['savasana',{fix:240}]]},
+  {id:'sivlang',n:'Sivananda-Grundreihe komplett',lv:'fort',f:['mob','kraft'],d:'Die vollständige Sivananda-Stunde: Atemübung, Sonnengrüße, 12 Grundhaltungen mit langen Haltezeiten und ausführliche Entspannung.',
+   p:[['wechsel',{fix:180}],['sonneS',{r:8}],['kopfstand',{b:20}],'kind',['schulterstand',{b:20}],['pflug',{b:10}],['fisch',{b:8}],['sitzvbeuge',{b:12}],['kobra',{b:6}],['heuschrecke',{b:6}],['bogen',{b:6}],'kind',['drehsitz',{b:8}],['kraehe',{b:6}],['vbeuge',{b:10}],['dreieck',{b:8}],['savasana',{fix:420}]]}
+];
+const yogaSeq=id=>YOGA_SEQ.find(s=>s.id===id)||YOGA_SEQ[0];
+const yogaFind=name=>Object.values(YOGA_POSES).find(p=>p.n===name);
+/* Eine Haltung für Stufe (0–2) und Haltedauer auflösen */
+function yogaItem(pid,tier,tempo,opt){
+  opt=opt||{};const T=YOGA_TEMPO[tempo]||YOGA_TEMPO.normal,tn=YT[tier]||'mit';
+  let p=YOGA_POSES[pid];if(!p)return null;let instead=null;
+  if(p.v&&p.v[tn]){instead=p.n;p=YOGA_POSES[p.v[tn]]}
+  const mod=(p.m&&p.m[tn])||'';
+  let sec,amt;
+  if(p.flow){const r=Math.max(1,(opt.r||1)+T.r);sec=r*p.flow.sec;amt=r+(r===1?' Runde':' Runden')}
+  else if(p.fix){sec=Math.max(30,Math.round((opt.fix||p.fix)*T.x/15)*15);amt=sec<60?sec+' s':(sec%60?fmt(sec):sec/60)+' min'}
+  else{const b=Math.max(2,Math.round((opt.b||p.b)*T.f));sec=b*BREATH_S;amt=b+' Atemzüge'}
+  const desc=p.d+(mod?`\n\nDeine Stufe: ${mod}.`:'')+(p.flow?`\n\nAblauf: ${p.flow.steps.join(' → ')}`:'')+`\n\nAchte auf: ${p.c}`;
+  const ex={id:'yoga-'+(Object.keys(YOGA_POSES).find(k=>YOGA_POSES[k]===p)),name:p.n,skt:p.s,yoga:true,side:!!p.side,flow:!!p.flow,sec,amt,mod,instead,
+    cue:p.flow?p.flow.steps.join(' → '):(mod||p.c),desc,regions:['ganzkoerper'],unit:'sek',equip:[]};
+  return {ex,pid,tier,yopt:opt,reg:'ganzkoerper',reps:null};
+}
+const yogaSecs=items=>items.reduce((s,it,i)=>s+(it.dur||it.ex.sec)*(it.ex.side?2:1)+(i<items.length-1?YOGA_GAP:0),0);
+function yogaItems(seqId,level,tempo){
+  const t=Math.max(0,YT.indexOf(level));
+  const out=[];yogaSeq(seqId).p.forEach(e=>{const [pid,opt]=Array.isArray(e)?e:[e,{}],it=yogaItem(pid,t,tempo,opt);
+    if(it&&!(out.length&&out[out.length-1].ex.name===it.ex.name))out.push(it)}); // gleiche Haltung nicht doppelt hintereinander
+  return out;
+}
+const yogaMin=(seqId,level,tempo)=>seqId==='gen'?config.yGenMin:Math.max(1,Math.round(yogaSecs(yogaItems(seqId,level,tempo))/60));
+
+/* ===== Eigener Flow: Generator mit festem Aufbau =====
+   Ankommen → Aufwärmen (Flow) → Stehend → Balance → Boden → Umkehr → Abschluss → Entspannung */
+const YGEN_MIN=[10,20,30,45];
+const YGEN={
+  mob:{start:['sitz','katzekuh'],flow:'sonneS',stand:['vbeuge','ausfall','dreieck','pyramide','graetsche','krieger2','girlande','seitwinkel'],bal:['baum','adler'],
+       floor:['hund','kobra','taube','eidechse','schmetterling','sitzvbeuge','kopfknie','drehsitz','bruecke','faden','kamel'],inv:['schulterstand','fisch'],end:['ldrehung','baby']},
+  kraft:{start:['katzekuh','hund'],flow:'sonneA',flow2:'sonneB',stand:['stuhl','krieger1','krieger2','seitwinkel','hausfall','dreieck','gdreieck','pyramide'],bal:['krieger3','baum','halbmond','adler','taenzer','grosszeh'],
+       floor:['brett','seitbrett','chaturanga','delfin','boot','kraehe','heuschrecke','bogen','bruecke','schiefe','rad'],inv:['schulterstand','pflug','fisch'],end:['sitzvbeuge','ldrehung']},
+  ruhe:{start:['sitz','katzekuh','kind'],flow:'mond',stand:['vbeuge','ausfall','girlande'],bal:[],
+       floor:['faden','schmetterling','sitzvbeuge','kopfknie','taube','ldrehung','kniebrust','baby'],inv:['beinewand'],end:['kniebrust']}
+};
+const YGEN_FLOOR_ORDER=['stuetz','rueck','huefte','ruhe','stehend','balance','umkehr','flow'];
+function yogaGen(f,min,level,tempo){
+  const G=YGEN[f]||YGEN.mob,t=Math.max(0,YT.indexOf(level)),target=min*60;
+  const it=(pid,opt)=>yogaItem(pid,t,tempo,opt||{});
+  const rounds=min<=10?2:min<=20?3:min<=30?4:6;
+  const sav=min<=10?90:min<=20?150:min<=30?240:360;
+  const start=(min<=10?G.start.slice(0,f==='ruhe'?2:1):G.start).map(p=>it(p,p==='sitz'?{fix:60}:{}));
+  const flow=[it(G.flow,{r:G.flow2?Math.max(1,rounds-1):rounds})];if(G.flow2&&min>=20)flow.push(it(G.flow2,{r:Math.max(1,Math.round(rounds/2))}));
+  const inv=min>=20?G.inv.map(p=>it(p)):[];
+  const end=[...(min>=20?G.end:G.end.slice(0,1)).map(p=>it(p)),it('savasana',{fix:sav})];
+  const pools={stand:shuffle(G.stand),bal:shuffle(G.bal),floor:shuffle(G.floor)},pick={stand:[],bal:[],floor:[]};
+  const all=()=>[...start,...flow,...pick.stand,...pick.bal,...floorSorted(),...inv,...end];
+  const floorSorted=()=>[...pick.floor].sort((a,b)=>YGEN_FLOOR_ORDER.indexOf(YOGA_GROUP_OF[a.pid])-YGEN_FLOOR_ORDER.indexOf(YOGA_GROUP_OF[b.pid]));
+  const order=f==='kraft'?['stand','floor','bal','stand','floor']:f==='ruhe'?['floor','floor','stand']:['stand','floor','floor','bal','stand','floor'];
+  const used=new Set([...start,...flow,...inv,...end].map(x=>x.pid));
+  let k=0,guard=0;
+  while(yogaSecs(dedupe(all()))<target-25&&guard++<80){
+    const g=order[k++%order.length],pid=pools[g].find(p=>!used.has(p));
+    if(!pid){if(!['stand','bal','floor'].some(x=>pools[x].some(p=>!used.has(p))))break;continue}
+    const cand=it(pid);used.add(pid);pick[g].push(cand);
+    if(yogaSecs(dedupe(all()))>target+60){pick[g].pop()} // passt nicht mehr → weglassen
+  }
+  // Alle Haltungen verbraucht, aber noch zu kurz → länger halten statt wiederholen
+  const short=target-yogaSecs(dedupe(all()));
+  if(short>60){
+    const ps=[...pick.stand,...pick.bal,...pick.floor,...inv].filter(x=>!YOGA_POSES[x.pid].flow&&!YOGA_POSES[x.pid].fix);
+    const base=ps.reduce((s,x)=>s+x.ex.sec*(x.ex.side?2:1),0),k=Math.min(2.5,1+short/Math.max(1,base));
+    const re=x=>{const p=YOGA_POSES[x.pid];if(p.flow||p.fix)return x;const n=it(x.pid,{b:Math.round(p.b*k)});return n};
+    ['stand','bal','floor'].forEach(g=>pick[g]=pick[g].map(re));inv.splice(0,inv.length,...inv.map(re));
+    const left=target-yogaSecs(dedupe(all()));if(left>60)end[end.length-1]=it('savasana',{fix:Math.min(sav+left,sav*2)});
+  }
+  return dedupe(all());
+}
+function dedupe(list){const out=[];list.forEach(x=>{if(x&&!(out.length&&out[out.length-1].ex.name===x.ex.name))out.push(x)});return out}
+const yogaName=o=>o.ySeq==='gen'?'Eigener Flow · '+(YOGA_FOCUS[(o.yGen&&o.yGen.f)||o.yGenF]||''):yogaSeq(o.ySeq).n;
 
 const EQUIP = [
   {id:'kettlebell',name:'Kettlebell'},{id:'band',name:'Trainingsband'},{id:'seil',name:'Springseil'}
@@ -840,6 +1015,7 @@ const CHAINS=[
 const MODES = {
   sets:{name:'SETS',desc:'Sätze & Wiederholungen, Pause dazwischen'},
   mobility:{name:'MOBILITY',desc:'Dehnen & Beweglichkeit'},
+  yoga:{name:'YOGA',desc:'Feste Abfolgen nach Fokus, Stufe & Länge'},
   amrap:{name:'AMRAP',desc:'So viele Runden wie möglich'},
   emom:{name:'EMOM',desc:'Feste Intervalle, z. B. jede Minute eine Übung'},
   tabata:{name:'TABATA',desc:'Belastung / Pause im Wechsel'},
@@ -859,7 +1035,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=s=>document.querySelector(s);
 const $$=s=>document.querySelectorAll(s);
 
-let config = Object.assign({mode:'amrap',minutes:20,emomInt:60,exCount:6,equip:[],timerOnly:false,zWork:45,zChange:15,zRounds:3,zRest:60,tabRounds:8,tabWork:20,tabRest:10,setCount:3,setRest:60,setOrder:'ex',mobMinutes:10,mobHold:30,regions:['bauch','beine'],level:'mit'}, store.get('fa_config',{}));
+let config = Object.assign({mode:'amrap',minutes:20,emomInt:60,exCount:6,equip:[],timerOnly:false,zWork:45,zChange:15,zRounds:3,zRest:60,tabRounds:8,tabWork:20,tabRest:10,setCount:3,setRest:60,setOrder:'ex',mobMinutes:10,mobHold:30,ySeq:'morgen',yLevel:'anf',yTempo:'normal',yGenF:'mob',yGenMin:20,yFocus:'alle',yLen:'alle',regions:['bauch','beine'],level:'mit'}, store.get('fa_config',{}));
 let settings = Object.assign({sound:true,volume:.8,vibrate:true,half:true,halfRound:true,mixMusic:true,weeklyGoal:3,cardioOn:false,cardioGoal:2,streakMode:'training',uiOpen:null,calDays:['MO','MI','FR'],calTime:'18:00',calFlex:false,calTimes:{},calDur:30,calAlarm:15,last5:'interval',phaseSignal:true,prep:10}, store.get('fa_settings',{}));
 let exercises = store.get('fa_exercises',null);
 if(!exercises){exercises=[...DEFAULT_EXERCISES,...EQUIP_EXERCISES,...MORE_EXERCISES].map(e=>({...e,id:uid()}));store.set('fa_exercises',exercises);store.set('fa_defv',4)}
@@ -928,8 +1104,12 @@ const SET_WORK=40; // geschätzte Dauer eines Satzes (s)
 const setRests=(n,c)=>c.setOrder==='round'?c.setCount-1:n*c.setCount-1;
 const setsTotal=(n,c)=>n*c.setCount*SET_WORK+Math.max(0,setRests(n,c))*c.setRest;
 const ORDER_NAME={ex:'Übung für Übung',round:'Im Wechsel'};
-const isStretchMode=w=>w.mode==='cool'||w.mode==='mobility';
+const isStretchMode=w=>w.mode==='cool'||w.mode==='mobility'||w.mode==='yoga';
+const isMob=w=>w.mode==='mobility'||w.mode==='yoga';
+const TO=()=>config.timerOnly&&config.mode!=='yoga'; // Nur Timer gibt es bei Yoga nicht
+const itemsWord=m=>m==='yoga'?'Haltungen':'Übungen';
 function timeText(c){
+  if(c.mode==='yoga'){const lv=c.yLevel||c.level;return `${yogaName(c)} · ${LEVELS[lv]?.name||''} · ≈ ${c.items?Math.max(1,Math.round(c.total/60)):yogaMin(c.ySeq,lv,c.yTempo)} min`}
   if(c.mode==='mobility')return `${c.mobMinutes} min · ${c.mobHold} s halten`;
   if(c.mode==='sets')return `${c.setCount} Sätze · ${fmtInt(c.setRest)} Pause · ${ORDER_NAME[c.setOrder]||ORDER_NAME.ex}`;
   if(c.mode==='zirkel')return `${c.exCount} Stationen × ${c.zRounds} Durchgänge, ${c.zWork}/${c.zChange} s (${fmt(zTotal(c))} min)`;
@@ -976,9 +1156,9 @@ $$('nav.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 /* ===== Erstellen ===== */
 let emomOpen=false;
 function renderCreate(){
-  $('#tOnly').checked=!!config.timerOnly;
+  $('#tOnly').checked=!!config.timerOnly;$('.tonly').style.display=config.mode==='yoga'?'none':'';
   $('#modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="mode ${config.mode===k?'on':''}" data-m="${k}"><b>${m.name}</b><span>${m.desc}</span>${config.mode===k?'<i>✓</i>':''}</button>`).join('');
-  $$('#modes .mode').forEach(b=>b.onclick=()=>{config.mode=b.dataset.m;saveConfig();renderCreate();setTimeout(closeSheet,160)});
+  $$('#modes .mode').forEach(b=>b.onclick=()=>{config.mode=b.dataset.m;if(sheetFlow)sheetFlow=config.mode==='yoga'?['mode','time','ylvl']:['reg','mode','time'];saveConfig();renderCreate();setTimeout(closeSheet,160)});
   const minRow=(sid,lbl,right)=>`<div class="row between"><span class="val" id="${lbl}"></span><span class="muted small" style="text-align:right">${right}</span></div>${sliderHTML(sid)}`;
   if(config.mode==='amrap'){
     $('#timeBox').innerHTML=minRow('slMin','lblMin','Gesamtdauer');
@@ -1004,6 +1184,8 @@ function renderCreate(){
     $('#timeBox').innerHTML=row('Stationen (Übungen)','lblZS','slZS')+row('Arbeit pro Station','lblZW','slZW')+row('Wechselzeit','lblZC','slZC')+row('Durchgänge','lblZR','slZR')+row('Pause zwischen Durchgängen','lblZP','slZP')+
       `<div class="muted small" id="lblZT" style="margin:10px 0"></div>
        <div class="chips">${ZIRKEL_PRESETS.map((p,i)=>`<button class="chip sm" data-zp="${i}">${p.n}</button>`).join('')}</div>`;
+  }else if(config.mode==='yoga'){
+    renderYogaPick();
   }else{
     const row=(lbl,id,sid)=>`<div class="trow"><div class="row between"><span class="muted">${lbl}</span><span class="val" id="${id}"></span></div>${sliderHTML(sid)}</div>`;
     $('#timeBox').innerHTML=row('Runden','lblTR','slTR')+row('Belastung (Work)','lblTW','slTW')+row('Pause (Rest)','lblTP','slTP')+
@@ -1048,7 +1230,45 @@ function renderCreate(){
     c.classList.toggle('on',config.equip.includes(q));saveConfig();updateCreate()});
   $('#levels').innerHTML=Object.entries(LEVELS).map(([k,l])=>`<button class="${config.level===k?'on':''}" data-l="${k}">${l.name}</button>`).join('');
   $$('#levels button').forEach(b=>b.onclick=()=>{config.level=b.dataset.l;$$('#levels button').forEach(x=>x.classList.toggle('on',x===b));saveConfig();updateCreate()});
-  updateCreate();
+  renderYogaLvl();updateCreate();
+}
+/* ===== Yoga: Abfolge wählen, Stufe & Haltedauer ===== */
+const YLEN={alle:'Alle',k:'bis 15 min',m:'15–25 min',l:'über 25 min'};
+const yLenOk=(m,k)=>k==='alle'||(k==='k'?m<=15:k==='m'?m>15&&m<=25:m>25);
+function renderYogaPick(){
+  const chips=(id,obj,cur)=>`<div class="chips" id="${id}">${Object.entries(obj).map(([k,l])=>`<button class="chip sm ${cur===k?'on':''}" data-k="${k}">${l}</button>`).join('')}</div>`;
+  const gen=config.ySeq==='gen';
+  const head=`<div class="ytype"><button data-t="fix" class="${gen?'':'on'}"><b>📋 Feste Abfolge</b><span>Fertig geplant, läuft jedes Mal gleich</span></button><button data-t="gen" class="${gen?'on':''}"><b>✨ Eigener Flow</b><span>Jedes Mal neu zusammengestellt</span></button></div>`;
+  let body;
+  if(gen){
+    body=`<div class="ygen"><div class="muted small" style="margin-bottom:12px">Die App baut die Einheit nach festem Aufbau: Ankommen → Aufwärmen → Stehend → Balance → Boden → Umkehr → Entspannung. Im Plan mischst du mit ↻ neu.</div>
+      <div class="tlbl">Fokus</div><div class="seg" id="ygF">${Object.entries({mob:'Mobilität',kraft:'Kraft',ruhe:'Entspannung'}).map(([k,l])=>`<button data-k="${k}" class="${config.yGenF===k?'on':''}">${l}</button>`).join('')}</div>
+      <div class="tlbl" style="margin-top:14px">Länge</div><div class="chips" id="ygM">${YGEN_MIN.map(m=>`<button class="chip sm ${config.yGenMin===m?'on':''}" data-m="${m}">${m} min</button>`).join('')}</div></div>`;
+  }else{
+    const list=YOGA_SEQ.map(q=>({q,m:yogaMin(q.id,config.yLevel,config.yTempo)})).filter(({q,m})=>(config.yFocus==='alle'||q.f.includes(config.yFocus))&&yLenOk(m,config.yLen));
+    body=`<div class="tblock" style="padding-top:4px"><div class="tlbl">Fokus</div>${chips('yFocus',{alle:'Alle',...YOGA_FOCUS},config.yFocus)}</div>
+      <div class="tblock"><div class="tlbl">Länge</div>${chips('yLen',YLEN,config.yLen)}</div>
+      <div class="ylist">${list.length?list.map(({q,m})=>`<button class="yseq ${config.ySeq===q.id?'on':''}" data-y="${q.id}"><span class="yt"><b>${esc(q.n)}</b><em>≈ ${m} min</em></span><span class="ym">Empfohlen: ${LEVELS[q.lv].name} · ${q.f.map(f=>YOGA_FOCUS[f]).join(', ')}</span><span class="yd">${esc(q.d)}</span></button>`).join(''):'<p class="muted small">Keine Abfolge für diese Auswahl.</p>'}</div>`;
+  }
+  $('#timeBox').innerHTML=head+body;
+  $$('.ytype button').forEach(b=>b.onclick=()=>{const g=b.dataset.t==='gen';if(g===gen)return;
+    if(g){config.yLastSeq=config.ySeq;config.ySeq='gen'}else{const q=yogaSeq(config.yLastSeq||'morgen');config.ySeq=q.id;config.yLevel=q.lv}
+    saveConfig();renderYogaPick();renderYogaLvl();updateCreate()});
+  $$('#yFocus .chip').forEach(b=>b.onclick=()=>{config.yFocus=b.dataset.k;saveConfig();renderYogaPick()});
+  $$('#yLen .chip').forEach(b=>b.onclick=()=>{config.yLen=b.dataset.k;saveConfig();renderYogaPick()});
+  $$('.yseq').forEach(b=>b.onclick=()=>{const q=yogaSeq(b.dataset.y);config.ySeq=q.id;config.yLastSeq=q.id;config.yLevel=q.lv;saveConfig();renderYogaPick();renderYogaLvl();updateCreate()});
+  $$('#ygF button').forEach(b=>b.onclick=()=>{config.yGenF=b.dataset.k;saveConfig();renderYogaPick();updateCreate()});
+  $$('#ygM .chip').forEach(b=>b.onclick=()=>{config.yGenMin=+b.dataset.m;saveConfig();renderYogaPick();renderYogaLvl();updateCreate()});
+}
+function renderYogaLvl(){
+  const box=$('#yLvlBox');if(!box)return;
+  const q=yogaSeq(config.ySeq);
+  box.innerHTML=`<div class="tblock" style="padding-top:0"><div class="tlbl">Stufe</div><div class="seg" id="yLv">${YT.map(k=>`<button data-k="${k}" class="${config.yLevel===k?'on':''}">${LEVELS[k].name}</button>`).join('')}</div>
+    <div class="muted small" style="margin-top:10px">Die Stufe wählt für jede Haltung die passende Variante. Beispiel: Kopfstand gibt es nur bei Fortgeschritten, bei Mittel kommt der Delfin, bei Anfängern die Kindhaltung.${config.ySeq!=='gen'&&q.lv!==config.yLevel?` Für „${esc(q.n)}“ empfohlen: ${LEVELS[q.lv].name}.`:''}</div></div>
+    <div class="tblock" style="border:0"><div class="tlbl">Haltedauer</div><div class="seg" id="yTp">${Object.entries(YOGA_TEMPO).map(([k,t])=>`<button data-k="${k}" class="${config.yTempo===k?'on':''}">${t.n}<small style="display:block;font-weight:400;opacity:.75">${t.b}</small></button>`).join('')}</div>
+    <div class="muted small" style="margin-top:10px">Länger halten = längere Einheit. Sonnengrüße bekommen eine Runde weniger bzw. mehr.${config.ySeq==='gen'?' Beim eigenen Flow bleibt die Länge gleich, es kommen mehr oder weniger Haltungen dazu.':' Gesamt ≈ '+yogaMin(config.ySeq,config.yLevel,config.yTempo)+' min.'}</div></div>`;
+  $$('#yLv button').forEach(b=>b.onclick=()=>{config.yLevel=b.dataset.k;saveConfig();renderYogaLvl();updateCreate()});
+  $$('#yTp button').forEach(b=>b.onclick=()=>{config.yTempo=b.dataset.k;saveConfig();renderYogaLvl();if(config.mode==='yoga')renderYogaPick();updateCreate()});
 }
 function updateCreate(){
   const set=(id,t)=>{const e=document.getElementById(id);if(e)e.innerHTML=t};
@@ -1079,9 +1299,10 @@ function updateCreate(){
   const q=quotas(config.regions.length,config.exCount);
   set('lblSplit',regNames.length?regNames.map((n,i)=>`${n} ${q[i]}`).join(' · '):'');
   $('#summary').textContent=!regNames.length?'Wähle mindestens eine Körperregion.':config.mode==='mobility'?`MOBILITY · ${timeText(config)} · ${regNames.join(' + ')}`:`${MODES[config.mode].name} · ${timeText(config)} · ${regNames.join(' + ')}${config.mode==='zirkel'?'':' · '+config.exCount+' Übungen'}${config.equip.length?' · mit '+config.equip.map(eqName).join(', '):''} · ${LEVELS[config.level].name}`;
-  $('#btnCreate').disabled=!config.timerOnly&&!regNames.length;
-  $('#btnCreate').textContent=config.timerOnly?'▶ Timer starten':'Training erstellen';
-  if(config.timerOnly)$('#summary').textContent=`${MODES[config.mode].name} · ${timeText(config)} · nur Timer, Übungen frei nach Wahl`;
+  $('#btnCreate').disabled=!TO()&&!regNames.length&&config.mode!=='yoga';
+  $('#btnCreate').textContent=TO()?'▶ Timer starten':'Training erstellen';
+  if(config.mode==='yoga')$('#summary').textContent=`YOGA · ${timeText(config)} · Haltedauer ${YOGA_TEMPO[config.yTempo].n}`;
+  if(TO())$('#summary').textContent=`${MODES[config.mode].name} · ${timeText(config)} · nur Timer, Übungen frei nach Wahl`;
   renderRows();
 }
 
@@ -1190,6 +1411,7 @@ function buildWorkout(c){
   const w={id:uid(),mode:c.mode,level:c.level,regions:[...c.regions],minutes:c.minutes,emomInt:c.emomInt,
     tabRounds:c.tabRounds,tabWork:c.tabWork,tabRest:c.tabRest,zWork:c.zWork,zChange:c.zChange,zRounds:c.zRounds,zRest:c.zRest,setCount:c.setCount,setRest:c.setRest,setOrder:c.setOrder,mobMinutes:c.mobMinutes,mobHold:c.mobHold};
   w.wanted=c.exCount;w.planId=w.id;
+  if(c.mode==='yoga'){Object.assign(w,{regions:[],level:c.yLevel,yLevel:c.yLevel,ySeq:c.ySeq,yTempo:c.yTempo});if(c.ySeq==='gen')w.yGen={f:c.yGenF,min:c.yGenMin};w.items=c.ySeq==='gen'?yogaGen(c.yGenF,c.yGenMin,c.yLevel,c.yTempo):yogaItems(c.ySeq,c.yLevel,c.yTempo);w.wanted=w.items.length;w.cool=[];buildPhases(w);return w}
   if(c.mode==='mobility'){w.items=pickMobility(c.regions,c.mobMinutes,c.mobHold);w.cool=[];buildPhases(w);return w}
   w.items=pickExercises(c.regions,c.exCount).map(({e,r})=>({ex:e,reg:r,reps:(c.mode==='tabata'||c.mode==='zirkel')?null:repsFor(e,w)}));
   w.cool=pickStretches(c.regions);
@@ -1207,6 +1429,13 @@ function buildPhases(w){
       if(i<n-1){if(w.zChange>0)P.push({type:'rest',dur:w.zChange,label:'Wechsel',item:i+1,round:r+1,station:i+2})}
       else if(r<w.zRounds-1&&w.zRest>0)P.push({type:'rest',dur:w.zRest,label:'Pause bis Durchgang '+(r+2),item:0,round:r+1,station:1});
     }
+  }else if(w.mode==='yoga'){
+    w.items.forEach((it,i)=>{
+      const d=it.dur||it.ex.sec,a=it.dur?d+' s':it.ex.amt;
+      if(it.ex.side)P.push({type:'cool',dur:d,item:i,sub:'Rechte Seite · '+a,round:i+1},{type:'cool',dur:d,item:i,sub:'Linke Seite · '+a,round:i+1});
+      else P.push({type:'cool',dur:d,item:i,sub:a,round:i+1});
+      if(i<n-1)P.push({type:'rest',dur:YOGA_GAP,item:i+1,label:'Übergang',round:i+2});
+    });
   }else if(w.mode==='mobility'){
     w.items.forEach((it,i)=>{
       const d=it.dur||mobDur(it.ex,w),sub=it.ex.dyn?'In Bewegung bleiben':d+' s halten';
@@ -1265,13 +1494,17 @@ function shortTime(c){
 }
 function renderRows(){
   if(!$('#setRows'))return;
-  const tl={tabata:'Runden & Intervalle',zirkel:'Stationen & Zeiten',sets:'Sätze & Pause',mobility:'Dauer & Haltezeit'}[config.mode]||'Zeit';
+  const tl={tabata:'Runden & Intervalle',zirkel:'Stationen & Zeiten',sets:'Sätze & Pause',mobility:'Dauer & Haltezeit',yoga:'Abfolge'}[config.mode]||'Zeit';
   const rows=[];
+  if(config.mode==='yoga'){
+    rows.push(['mode','Modus','YOGA'],['time','Abfolge',config.ySeq==='gen'?`✨ Eigener Flow · ${({mob:'Mobilität',kraft:'Kraft',ruhe:'Entspannung'})[config.yGenF]} · ${config.yGenMin} min`:`📋 ${yogaSeq(config.ySeq).n} · ≈ ${yogaMin(config.ySeq,config.yLevel,config.yTempo)} min`],['ylvl','Stufe & Haltedauer',`${LEVELS[config.yLevel].name} · ${YOGA_TEMPO[config.yTempo].n}`]);
+  }else{
   if(!config.timerOnly)rows.push(['reg','Regionen',config.regions.length?config.regions.map(regName).join(' + '):'',!config.regions.length]);
   rows.push(['mode','Modus',MODES[config.mode].name]);
   rows.push(['time',tl,shortTime(config)]);
   if(!config.timerOnly&&config.mode!=='zirkel'&&config.mode!=='mobility')rows.push(['count','Übungen',String(config.exCount)]);
   if(!config.timerOnly&&config.mode!=='mobility')rows.push(['opt','Optionen',(config.equip.length?config.equip.map(eqName).join(', '):'Ohne Geräte')+' · '+LEVELS[config.level].name]);
+  }
   $('#setRows').innerHTML=rows.map(([k,l,v,need],i)=>`<button class="sr" data-sp="${k}"><span class="n">${i+1}</span><span class="k">${l}</span><span class="v${need?' need':''}">${need?'Bitte wählen':esc(v)}</span><span class="c">›</span></button>`).join('');
   $$('#setRows .sr').forEach(b=>b.onclick=()=>{sheetFlow=null;openRow(b.dataset.sp)});
 }
@@ -1294,19 +1527,23 @@ function closeSheet(){
 $('#sheetDone').onclick=closeSheet;$('#sheetBg').onclick=closeSheet;
 $('#tOnly').onchange=e=>{config.timerOnly=e.target.checked;saveConfig();renderCreate()};
 $('#btnNew').onclick=()=>{show('v-new');renderRows();
+  if(config.mode==='yoga'){if(!store.get('fa_flowDone',0)){sheetFlow=['mode','time','ylvl'];setTimeout(()=>openRow('mode'),200)}return}
   if(!config.timerOnly&&(!config.regions.length||!store.get('fa_flowDone',0))){sheetFlow=['reg','mode','time'];setTimeout(()=>openRow('reg'),200)}};
 $('#btnNewBack').onclick=()=>show('v-create');
 
 $('#btnCreate').onclick=()=>{
-  if(!config.timerOnly&&!config.regions.length){openRow('reg');return}
+  if(!TO()&&config.mode!=='yoga'&&!config.regions.length){openRow('reg');return}
   orderMode=false;$('#exSearch').value='';$('.searchbox').classList.remove('open');
-  if(config.timerOnly){current=buildTimerOnly(config);startRun(current);return}
+  if(TO()){current=buildTimerOnly(config);startRun(current);return}
   current=buildWorkout(config);
   if(!current.items.length){toast('Keine Übungen für diese Regionen');return}
   renderPlan();show('v-plan');
 };
 $('#btnBack').onclick=()=>show(planFrom);
-$('#btnShuffle').onclick=()=>{orderMode=false;current=buildWorkout(config);renderPlan()};
+$('#btnShuffle').onclick=()=>{orderMode=false;
+  if(current&&current.mode==='yoga'){const g=current.yGen||{f:config.yGenF,min:config.yGenMin};const keep={savedId:current.savedId,planName:current.planName,planNote:current.planNote};
+    current=buildWorkout({...config,mode:'yoga',ySeq:'gen',yGenF:g.f,yGenMin:g.min,yLevel:current.level,yTempo:current.yTempo||'normal'});Object.assign(current,keep);renderPlan();return}
+  current=buildWorkout(config);renderPlan()};
 let orderMode=false;
 $('#btnOrder').onclick=()=>{orderMode=!orderMode;renderPlan()};
 function moveItem(i,d){
@@ -1315,8 +1552,8 @@ function moveItem(i,d){
 }
 /* Wiederholungen / Zeit einer einzelnen Übung im Plan ändern */
 function editItemAmount(i){
-  const w=current,it=w.items[i],timed=w.mode==='tabata'||w.mode==='zirkel'||w.mode==='mobility';
-  const glob=w.mode==='mobility'?mobDur(it.ex,w):w.mode==='tabata'?w.tabWork:w.zWork;
+  const w=current,it=w.items[i],timed=w.mode==='tabata'||w.mode==='zirkel'||isMob(w);
+  const glob=isMob(w)?mobDur(it.ex,w):w.mode==='tabata'?w.tabWork:w.zWork;
   let unit=itemUnit(it),val=timed?(it.dur||glob):(it.reps||it.ex.reps||10);
   modal(`<div class="notebox"><h3>${esc(it.ex.name)}</h3>
     <p class="nmeta">${timed?`Arbeitszeit nur für diese Übung (Standard: ${glob} s)`:'Wiederholungen oder Haltezeit für dieses Training'}</p>
@@ -1369,7 +1606,23 @@ function exRank(words){
     return [t1,ci(e.name),diff(e),needs(e).length]};
   return (a,b)=>{const A=key(a),B=key(b);for(let i=0;i<A.length;i++)if(A[i]!==B[i])return A[i]-B[i];return a.name.localeCompare(b.name,'de')};
 }
+function renderYogaSearch(){
+  const words=norm($('#exSearch').value).trim().split(/\s+/).filter(Boolean),w=current;
+  const inPlan=new Set(w.items.map(x=>x.pid));
+  const keys=Object.keys(YOGA_POSES).filter(k=>!words.length||(h=>words.every(x=>h.includes(x)))(norm(`${YOGA_POSES[k].n} ${YOGA_POSES[k].s} ${YOGA_GROUPS[YOGA_GROUP_OF[k]]||''}`)));
+  $('#exResults').innerHTML=`<div class="rcount">${keys.length} Haltung${keys.length===1?'':'en'}${words.length?' passend':' – tippe, um zu filtern'} · wird vor der Endentspannung eingefügt</div>`+
+    (keys.length?`<div class="card" style="padding:4px 14px"><ul class="exlist" id="resUl">${keys.map(k=>{const p=YOGA_POSES[k];return exRow({name:p.n,sub:`<span class="rtags"><span class="tag" style="font-style:italic">${esc(p.s)}</span><span class="tag">${YOGA_GROUPS[YOGA_GROUP_OF[k]]||''}</span></span>`,desc:yogaPoseText(k),
+      extra:`<button class="addbtn${inPlan.has(k)?' done':''}" data-yadd="${k}" aria-label="Hinzufügen">${inPlan.has(k)?'✓':'+'}</button>`})}).join('')}</ul></div>`:'<div class="empty">Keine passende Haltung.</div>');
+  const ul=$('#resUl');if(ul)bindDesc(ul);
+  $$('[data-yadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();addYogaPose(b.dataset.yadd)});
+}
+function addYogaPose(pid){
+  const w=current,y=yogaItem(pid,Math.max(0,YT.indexOf(w.level)),w.yTempo||'normal',{});if(!y)return;
+  let at=w.items.length;while(at>0&&w.items[at-1].pid==='savasana')at--;
+  w.items.splice(at,0,y);buildPhases(w);renderPlan();toast('Hinzugefügt: '+y.ex.name+(y.ex.instead?` (statt ${y.ex.instead})`:''));
+}
 function renderSearch(){
+  if(current&&current.mode==='yoga'){renderYogaSearch();return}
   const q=norm($('#exSearch').value).trim(),words=q.split(/\s+/).filter(Boolean);
   const inPlan=new Set(current.items.map(x=>x.ex.id));
   let list=exercises.filter(e=>{const h=hay(e);return words.every(w=>h.includes(w))});
@@ -1431,6 +1684,7 @@ $('#exSearch').addEventListener('focus',()=>{$('.searchbox').classList.add('open
 $('#exSearch').addEventListener('input',renderSearch);
 $('#exSearchClose').onclick=()=>{$('#exSearch').value='';$('.searchbox').classList.remove('open');$('#exSearch').blur()};
 function swapItem(idx){
+  if(current.mode==='yoga'){toast('Die Abfolge ist fest – nutze Leichter / Steigern');return}
   if(current.mode==='mobility'){
     const it=current.items[idx],used=new Set(current.items.map(x=>x.ex.name));
     if(it.ex.name===BREATH.name){toast('Die Atmung bleibt am Ende');return}
@@ -1505,21 +1759,26 @@ function enableDrag(ul){
 
 function renderPlan(){
   const w=current,m=MODES[w.mode];
-  $('#planTitle').textContent=`${m.name} · ${w.mode==='mobility'?`≈ ${Math.max(1,Math.round(w.total/60))} min`:w.mode==='sets'?`${w.setCount} Sätze · ≈ ${Math.max(1,Math.round(w.total/60))} min`:(w.mode==='tabata'||w.mode==='zirkel')?fmt(w.total)+' min':w.minutes+' min'}`;
+  $('#planTitle').textContent=`${m.name} · ${isMob(w)?`≈ ${Math.max(1,Math.round(w.total/60))} min`:w.mode==='sets'?`${w.setCount} Sätze · ≈ ${Math.max(1,Math.round(w.total/60))} min`:(w.mode==='tabata'||w.mode==='zirkel')?fmt(w.total)+' min':w.minutes+' min'}`;
   const reg=w.regions.map(id=>REGIONS.find(r=>r.id===id).name).join(' + ');
   const desc={amrap:`Liste der Reihe nach abarbeiten, dann wieder von vorn. So viele Runden wie möglich in ${w.minutes} Minuten.`,
     emom:`Alle ${fmtInt(w.emomInt)} startet eine Übung, die Restzeit ist Pause. ${emomRounds(w)} Runden, Übungen im Wechsel.`,
     zirkel:`${w.items.length} Stationen nacheinander, je ${w.zWork} s Arbeit und ${w.zChange} s Wechsel. ${w.zRounds} Durchgänge mit ${w.zRest} s Pause dazwischen.`,
     tabata:`${w.tabRounds} Runden × ${w.tabWork} s maximal / ${w.tabRest} s Pause, Übungen im Wechsel.`,
     mobility:`${w.items.length} Übungen: erst lockernde Bewegungen, dann Dehnungen mit ${w.mobHold} s Haltezeit, je ${MOB_GAP} s zum Wechseln. Tippe auf eine Übung für die Ausführung.`,
+    yoga:w.ySeq?`${yogaName(w)} · ${LEVELS[w.level]?.name||''} · Haltedauer ${(YOGA_TEMPO[w.yTempo]||YOGA_TEMPO.normal).n}. ${w.ySeq==='gen'?'Automatisch zusammengestellt: Ankommen, Aufwärmen, Stehhaltungen, Balance, Boden, Umkehrhaltung, Entspannung. Mit ↻ Mischen bekommst du eine neue Zusammenstellung.':yogaSeq(w.ySeq).d} Über die Suche unten fügst du weitere Haltungen hinzu. Tippe auf eine Haltung für die Anleitung. Mit ▼ ▲ wählst du je Haltung eine leichtere oder schwerere Variante. Lange drücken zum Verschieben.`:'',
     sets:`${w.items.length} Übungen, je ${w.setCount} Sätze, ${fmtInt(w.setRest)} Pause. ${w.setOrder==='round'?'Im Wechsel: alle Übungen nacheinander, dann Pause.':'Übung für Übung: erst alle Sätze, dann die nächste Übung.'} Nach jedem Satz tippst du auf „Satz fertig“.`}[w.mode];
-  $('#planDesc').textContent=reg+(w.mode==='mobility'?'. ':' · '+LEVELS[w.level].name+'. ')+desc+(w.mode==='mobility'||w.timerOnly?'':' Tippe auf eine Übung, um sie zu steigern oder leichter zu machen. Lange drücken zum Verschieben.');
+  $('#planDesc').textContent=w.mode==='yoga'?desc:reg+(w.mode==='mobility'?'. ':' · '+LEVELS[w.level].name+'. ')+desc+(w.mode==='mobility'||w.timerOnly?'':' Tippe auf eine Übung, um sie zu steigern oder leichter zu machen. Lange drücken zum Verschieben.');
   const last=(w.shared&&!w.shared.isPlan?w.shared:null)||(w.planId?history.find(h=>h.planId===w.planId):null),lx=(last&&last.exNotes)||{};
   const sp=w.savedId?saved.find(x=>x.id===w.savedId):null,pn=w.planNote||(sp&&sp.note)||'';
   $('#planLast').innerHTML=(w.planName||pn)?`<div class="lastres plan">${w.planName?`<b>${esc(w.planName)}</b>`:''}${w.fromShare?' · 📨 erhalten':sp?' · 💾 gespeichert':''}${pn?`<br><span>📝 ${esc(pn)}</span>`:''}</div>`:'';
   if(w.shared&&w.shared.isPlan){}else $('#planLast').innerHTML+=last?`<div class="lastres">${w.shared?'📨 Geteiltes Training':'↻ Letztes Mal'} (${new Date(last.date).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}): <b>${resText(last)}</b> in ${fmt(last.done)} min${last.note?`<br><span>📝 ${esc(last.note)}</span>`:''}</div>`:'';
   $('#planActs').style.display=w.timerOnly?'none':'flex';
-  $('#planList').innerHTML=w.items.map((it,i)=>w.mode==='mobility'?exRow({num:i+1,name:it.ex.name,sub:(it.ex.dyn?'Lockern':it.ex===BREATH||it.ex.name===BREATH.name?'Entspannen':'Dehnen')+(it.reg&&it.reg!=='ganzkoerper'||it.ex.dyn?' · '+regName(it.reg):''),right:(()=>{const t=(it.dur||mobDur(it.ex,w))+' s'+(it.ex.side?' je Seite':'');return orderMode?`<button class="repbtn" data-rep-edit="${i}">${t} ✎</button>`:t})(),desc:it.ex.cue,
+  $('#btnShuffle').style.display=w.mode==='yoga'&&w.ySeq!=='gen'?'none':'';
+  $('#planList').innerHTML=w.items.map((it,i)=>w.mode==='yoga'?exRow({num:i+1,name:it.ex.name,more:stepHTML(i),
+    sub:esc(it.ex.skt)+(it.ex.instead?` · <b style="color:var(--accent)">statt ${esc(it.ex.instead)}</b>`:it.ex.mod?' · '+(it.tier===0?'leichtere':it.tier===2?'schwerere':'angepasste')+' Variante':''),
+    right:(()=>{const t=(it.dur?it.dur+' s':it.ex.amt)+(it.ex.side?'<br><span class="small muted">je Seite</span>':'');return orderMode?`<button class="repbtn" data-rep-edit="${i}">${it.dur?it.dur+' s':it.ex.amt} ✎</button>`:t})(),desc:it.ex.desc,
+    extra:orderMode?`<button class="iconbtn" data-up="${i}" aria-label="Nach oben" ${i===0?'disabled style="opacity:.3"':''}>↑</button><button class="iconbtn" data-down="${i}" aria-label="Nach unten" ${i===w.items.length-1?'disabled style="opacity:.3"':''}>↓</button><button class="iconbtn" data-rm="${i}" aria-label="Entfernen" style="color:var(--danger)">✕</button>`:''}):w.mode==='mobility'?exRow({num:i+1,name:it.ex.name,sub:(it.ex.dyn?'Lockern':it.ex===BREATH||it.ex.name===BREATH.name?'Entspannen':'Dehnen')+(it.reg&&it.reg!=='ganzkoerper'||it.ex.dyn?' · '+regName(it.reg):''),right:(()=>{const t=(it.dur||mobDur(it.ex,w))+' s'+(it.ex.side?' je Seite':'');return orderMode?`<button class="repbtn" data-rep-edit="${i}">${t} ✎</button>`:t})(),desc:it.ex.cue,
     extra:orderMode?`<button class="iconbtn" data-up="${i}" aria-label="Nach oben" ${i===0?'disabled style="opacity:.3"':''}>↑</button><button class="iconbtn" data-down="${i}" aria-label="Nach unten" ${i===w.items.length-1?'disabled style="opacity:.3"':''}>↓</button><button class="iconbtn" data-rm="${i}" aria-label="Entfernen" style="color:var(--danger)">✕</button>`:`<button class="iconbtn" data-swap="${i}" aria-label="Übung tauschen">↻</button>`}):exRow({num:i+1,more:w.timerOnly?'':stepHTML(i),name:it.ex.name,sub:(lx[i]?`<b style="color:var(--accent)">${w.shared?'Notiz':'Zuletzt'}: ${esc(lx[i])}</b> · `:'')+regName(it.reg)+(it.reg==='bauch'&&it.ex.core?' · '+CORE_TYPES[it.ex.core]:'')+(it.reg==='core'&&it.ex.stab?' · '+STAB_TYPES[it.ex.stab]:'')+(needs(it.ex).length?' · '+needs(it.ex).map(eqName).join(', '):''),right:(()=>{const t=w.mode==='mobility'?(it.dur||mobDur(it.ex,w))+' s'+(it.ex.side?' je Seite':''):w.mode==='tabata'?(it.dur?it.dur+' s':'max.'):w.mode==='zirkel'?(it.dur||w.zWork)+' s':itemText(it);return orderMode?`<button class="repbtn" data-rep-edit="${i}">${t} ✎</button>`:t})(),desc:it.ex.desc,
     extra:orderMode?`<button class="iconbtn" data-up="${i}" aria-label="Nach oben" ${i===0?'disabled style="opacity:.3"':''}>↑</button><button class="iconbtn" data-down="${i}" aria-label="Nach unten" ${i===w.items.length-1?'disabled style="opacity:.3"':''}>↓</button><button class="iconbtn" data-rm="${i}" aria-label="Entfernen" style="color:var(--danger)">✕</button>`
       :`<button class="iconbtn" data-swap="${i}" aria-label="Übung tauschen">↻</button>`})).join('');
@@ -1537,7 +1796,8 @@ function renderPlan(){
   if(w.items.length<w.wanted)toast(`Nur ${w.items.length} passende Übungen vorhanden`);
   w.wanted=w.items.length;
   if($('.searchbox').classList.contains('open'))renderSearch();
-  $('.searchbox').style.display=$('#planCool').style.display=w.mode==='mobility'?'none':'';
+  $('#planCool').style.display=isMob(w)?'none':'';$('.searchbox').style.display=w.mode==='mobility'?'none':'';
+  $('#exSearch').placeholder=w.mode==='yoga'?'Haltung hinzufügen, z. B. Taube, Krieger, Brücke':'Übung suchen, z. B. Liegestütz, Rücken, Kettlebell, Rotation';
   $('#planCool').innerHTML=`<span style="font-size:20px">🧘</span><span>Danach als Vorschlag: Cool-down mit ${w.cool.length} Dehnungen (≈ ${fmtMin(stretchDur(w.cool))})</span>`;
 }
 
@@ -1769,6 +2029,7 @@ $('#tShort').onclick=()=>{
 function itemLabel(it,w){return w.mode==='sets'?`${w.setCount} × ${itemText(it)}`:it.reps?itemText(it):it.dur?it.dur+' s':''}
 function stepNote(it,w){
   const o=it.orig;if(!o)return '';
+  if(o.tier!=null){if(o.tier===it.tier)return '';const was=o.name!==it.ex.name?o.name:o.text;return ` · ${it.tier>o.tier?'▲ gesteigert':'▼ erleichtert'} auf ${LEVELS[YT[it.tier]].name} (vorher ${was})`}
   if(o.name===it.ex.name&&o.reps===it.reps&&(o.dur||null)===(it.dur||null))return '';
   let dir=0;const c=chainOf(it.ex);
   if(o.name!==it.ex.name&&c){const j=c.list.findIndex(e=>e.name===o.name);if(j>=0)dir=c.i>j?1:-1}
@@ -1780,8 +2041,16 @@ function stepNote(it,w){
 /* ===== Steigern / Leichter: gleiche Übung, andere Intensität ===== */
 function chainOf(ex){const c=CHAINS.find(c=>c.includes(ex.name));if(!c)return null;const list=c.map(n=>exercises.find(e=>e.name===n)).filter(Boolean);const i=list.findIndex(e=>e.name===ex.name);return i<0?null:{list,i}}
 function stepLabel(it){const c=chainOf(it.ex);return c&&c.list.length>1?`Stufe ${c.i+1} von ${c.list.length}`:'Intensität'}
-function stepHTML(i){return `<div class="istep"><button data-easier="${i}">▼ Leichter</button><span>${stepLabel(current.items[i])}</span><button data-harder="${i}">▲ Steigern</button></div>`}
+function stepHTML(i){const it=current.items[i];if(it&&it.pid)return `<div class="istep"><button data-easier="${i}">▼ Leichter</button><span>${LEVELS[YT[it.tier]].name}</span><button data-harder="${i}">▲ Steigern</button></div>`;return `<div class="istep"><button data-easier="${i}">▼ Leichter</button><span>${stepLabel(current.items[i])}</span><button data-harder="${i}">▲ Steigern</button></div>`}
 function changeIntensity(w,i,dir,live){
+  if(w.items[i].pid){ // Yoga: Variante der Haltung wechseln
+    const it=w.items[i],t=it.tier+dir;
+    if(t<0)return 'Leichteste Stufe – halte kürzer oder nimm die Kindhaltung';
+    if(t>2)return 'Höchste Stufe – halte länger und atme ruhiger';
+    const n=yogaItem(it.pid,t,w.yTempo,it.yopt);n.orig=it.orig||{name:it.ex.name,tier:it.tier,text:LEVELS[YT[it.tier]].name};if(live)n.liveChanged=true;
+    w.items[i]=n;
+    return `${dir>0?'▲':'▼'} ${LEVELS[YT[t]].name}: ${n.ex.name}${n.ex.mod?' – '+n.ex.mod:''}`;
+  }
   const it0=w.items[i];if(!it0.orig)it0.orig={name:it0.ex.name,reps:it0.reps,dur:it0.dur||null,text:itemLabel(it0,w)};if(live)it0.liveChanged=true;
   const it=w.items[i],c=chainOf(it.ex),j=c?c.i+dir:-1;
   if(c&&j>=0&&j<c.list.length){
@@ -1844,7 +2113,7 @@ function startRun(w){
   const isA=w.mode==='amrap';
   const to=!!w.timerOnly;
   $('#timer').className='on prep'+(isA&&!to?' am':'');
-  $('#tMode').textContent=w.mode==='cool'?'Cool-down':w.mode==='mobility'?'MOBILITY'+(to?' · Nur Timer':''):MODES[w.mode].name+' · '+(to?'Nur Timer':LEVELS[w.level].name);
+  $('#tMode').textContent=w.mode==='cool'?'Cool-down':w.mode==='yoga'?'YOGA · '+(w.ySeq?yogaName(w):''):w.mode==='mobility'?'MOBILITY'+(to?' · Nur Timer':''):MODES[w.mode].name+' · '+(to?'Nur Timer':LEVELS[w.level].name);
   $('#tSingle').style.display=isA?'none':'block';
   $('#tList').style.display=isA&&!to?'block':'none';
   $('#tCounter').style.display=isA?'flex':'none';
@@ -1876,7 +2145,7 @@ function tick(){
 function render(p,rem,t){
   const w=run.w,isA=w.mode==='amrap';
   $('#timer').className='on '+p.type+(isA&&!w.timerOnly?' am':'');
-  $('#tPhase').textContent=p.type==='prep'?'Gleich geht’s los':p.type==='rest'?((w.mode==='zirkel'||w.mode==='mobility')?p.label:'Pause'):p.type==='cool'?(w.mode==='mobility'&&w.items[p.item].ex.dyn?'Lockern':'Dehnen'):p.label;
+  $('#tPhase').textContent=p.type==='prep'?'Gleich geht’s los':p.type==='rest'?((w.mode==='zirkel'||isMob(w))?p.label:'Pause'):p.type==='cool'?(w.mode==='yoga'?(w.items[p.item].ex.flow?'Flow':'Haltung'):w.mode==='mobility'&&w.items[p.item].ex.dyn?'Lockern':'Dehnen'):p.label;
   $('#tClock').textContent=fmt(rem);
   $('#tTotal').textContent=isA?'':'Gesamt noch '+fmt(run.total-t);
   $('#tBar').style.width=Math.min(100,t/run.total*100)+'%';
@@ -1903,7 +2172,7 @@ function render(p,rem,t){
   if(w.mode==='zirkel'){reps=p.type==='work'?(it.reps?itemText(it):'so viele wie möglich'):'';rounds=p.type==='prep'?'':`Durchgang <b>${p.round}</b> / ${w.zRounds} · Station ${p.station} / ${w.items.length}`}
   else if(w.mode==='tabata'){reps=p.type==='work'?'maximal':'';rounds=p.type==='prep'?'':`Runde <b>${p.round}</b> / ${w.tabRounds}`}
   else if(w.mode==='emom'){reps=itemText(it);rounds=p.type==='prep'?'':`Runde <b>${p.round}</b> / ${emomRounds(w)}`}
-  else{reps=p.type==='cool'?p.sub:'';rounds=p.type==='prep'?'':`${w.mode==='mobility'?'Übung':'Dehnung'} <b>${p.round}</b> / ${w.items.length}`}
+  else{reps=p.type==='cool'?p.sub:'';rounds=p.type==='prep'?'':`${w.mode==='yoga'?'Haltung':w.mode==='mobility'?'Übung':'Dehnung'} <b>${p.round}</b> / ${w.items.length}`}
   if(isStretchMode(w)){
     next=it.ex.cue;
     if(p.type==='cool'&&nx)rounds+=`<div class="small muted" style="margin-top:4px">Danach: ${nx.item===p.item?'Seite wechseln':esc(w.items[nx.item].ex.name)}</div>`;
@@ -1946,26 +2215,26 @@ function finish(complete){
     return;
   }
   if(run.sets&&complete&&!run.endPlanned){playSig('end')}
-  const mobDone=w.mode==='mobility'?w.items.filter((_,i)=>{const ph=run.phases.filter(x=>x.type==='cool'&&x.item===i);return ph.length&&ph.every(x=>x.start+x.dur<=t+.01)}).length:0;
-  const doneWork=w.mode==='mobility'?mobDone:run.sets?run.setsDone:run.phases.filter(x=>x.type==='work'&&x.start+x.dur<=t+.01).length;
-  const detail=w.mode==='mobility'?`${Math.max(1,Math.round(w.total/60))} min · ${w.mobHold} s halten`:w.mode==='sets'?`${w.setCount} Sätze · ${fmtInt(w.setRest)} Pause · ${ORDER_NAME[w.setOrder]||ORDER_NAME.ex}`:w.mode==='emom'?`alle ${fmtInt(w.emomInt)}`:w.mode==='tabata'?`${w.tabRounds} × ${w.tabWork}/${w.tabRest} s`:w.mode==='zirkel'?`${w.zRounds} × ${w.items.length} Stationen · ${w.zWork}/${w.zChange} s`:'';
+  const mobDone=isMob(w)?w.items.filter((_,i)=>{const ph=run.phases.filter(x=>x.type==='cool'&&x.item===i);return ph.length&&ph.every(x=>x.start+x.dur<=t+.01)}).length:0;
+  const doneWork=isMob(w)?mobDone:run.sets?run.setsDone:run.phases.filter(x=>x.type==='work'&&x.start+x.dur<=t+.01).length;
+  const detail=w.mode==='yoga'?`${w.ySeq?yogaName(w):'Yoga'} · ≈ ${Math.max(1,Math.round(w.total/60))} min`:w.mode==='mobility'?`${Math.max(1,Math.round(w.total/60))} min · ${w.mobHold} s halten`:w.mode==='sets'?`${w.setCount} Sätze · ${fmtInt(w.setRest)} Pause · ${ORDER_NAME[w.setOrder]||ORDER_NAME.ex}`:w.mode==='emom'?`alle ${fmtInt(w.emomInt)}`:w.mode==='tabata'?`${w.tabRounds} × ${w.tabWork}/${w.tabRest} s`:w.mode==='zirkel'?`${w.zRounds} × ${w.items.length} Stationen · ${w.zWork}/${w.zChange} s`:'';
   const entry={id:w.id+uid(),timerOnly:!!w.timerOnly,date:new Date().toISOString(),mode:w.mode,level:w.level,regions:w.regions,detail,
     planned:w.total,done:Math.max(0,Math.round(t-run.prep-(run.skipped||0))),complete,
-    rounds:w.mode==='amrap'?run.rounds:doneWork,ofRounds:w.mode==='emom'?emomRounds(w):w.mode==='tabata'?w.tabRounds:w.mode==='zirkel'?w.zRounds*w.items.length:w.mode==='sets'?run.setsTotal:w.mode==='mobility'?w.items.length:null,
-    exercises:w.timerOnly?[]:w.items.map(i=>i.ex.name+(w.mode==='mobility'?` (${i.dur||mobDur(i.ex,w)} s${i.ex.side?' je Seite':''})`:w.mode==='sets'?` (${w.setCount} × ${itemText(i)})`:(i.reps?` (${itemText(i)})`:'')+(i.dur?` (${i.dur} s)`:''))+stepNote(i,w)),
+    rounds:w.mode==='amrap'?run.rounds:doneWork,ofRounds:w.mode==='emom'?emomRounds(w):w.mode==='tabata'?w.tabRounds:w.mode==='zirkel'?w.zRounds*w.items.length:w.mode==='sets'?run.setsTotal:isMob(w)?w.items.length:null,
+    exercises:w.timerOnly?[]:w.items.map(i=>i.ex.name+(w.mode==='yoga'?` (${i.dur?i.dur+' s':i.ex.amt}${i.ex.side?' je Seite':''}${i.ex.mod?' · '+i.ex.mod:''})`:w.mode==='mobility'?` (${i.dur||mobDur(i.ex,w)} s${i.ex.side?' je Seite':''})`:w.mode==='sets'?` (${w.setCount} × ${itemText(i)})`:(i.reps?` (${itemText(i)})`:'')+(i.dur?` (${i.dur} s)`:''))+stepNote(i,w)),
     planId:w.planId||w.id,note:'',exNotes:{},plan:snapshot(w)};
   const saved=entry.done>0;
   if(saved){history.unshift(entry);store.set('fa_history',history);syncWeeks();renderWeek()}
-  const res=()=>w.mode==='amrap'?'':`${entry.rounds} von ${entry.ofRounds} ${w.mode==='zirkel'?'Stationen':w.mode==='sets'?'Sätzen':w.mode==='mobility'?'Übungen':'Runden'}`;
+  const res=()=>w.mode==='amrap'?'':`${entry.rounds} von ${entry.ofRounds} ${w.mode==='zirkel'?'Stationen':w.mode==='sets'?'Sätzen':w.mode==='yoga'?'Haltungen':w.mode==='mobility'?'Übungen':'Runden'}`;
   const am=w.mode==='amrap'?`<p class="muted small" style="margin:12px 0 0;text-align:center">Geschaffte Runden</p>
     <div class="stepper"><button id="stM">−</button><b id="stV">${entry.rounds}</b><button id="stP">+</button></div>`:'';
   $('#tClock').textContent='0:00';$('#tBar').style.width=complete?'100%':$('#tBar').style.width;
   modal(`<h3>${complete?'Geschafft! 🎉':saved?'Training gespeichert':'Nicht gespeichert – zu kurz'}</h3>${saved?`<p class="lastres" style="margin:8px 0 4px">${weekMsg()}</p>`:''}<p class="muted">${MODES[w.mode].name} · ${fmt(entry.done)} min${res()?' · '+res():''}</p>${am}
-    ${saved?`<button class="btn ghost" data-a="note">📝 Notiz${w.mode==='mobility'?'':' &amp; Gewichte'} eintragen</button>`:''}
-    ${w.mode==='mobility'?'<button class="btn primary" data-a="ok">Fertig</button>':`<button class="btn cool" data-a="cool">🧘 Cool-down &amp; Dehnen (≈ ${fmtMin(stretchDur(w.cool))})</button>
+    ${saved?`<button class="btn ghost" data-a="note">📝 Notiz${isMob(w)?'':' &amp; Gewichte'} eintragen</button>`:''}
+    ${isMob(w)?'<button class="btn primary" data-a="ok">Fertig</button>':`<button class="btn cool" data-a="cool">🧘 Cool-down &amp; Dehnen (≈ ${fmtMin(stretchDur(w.cool))})</button>
     <button class="btn ghost" data-a="ok">Ohne Cool-down beenden</button>`}`,a=>{
       closeTimer();
-      if(a==='note'){show('v-history');editNotes(entry.id,()=>{renderHistory();if(w.mode==='mobility')return;modal(`<h3>Noch dehnen?</h3><button class="btn cool" data-a="cool">🧘 Cool-down &amp; Dehnen</button><button class="btn ghost" data-a="ok">Fertig</button>`,b=>{if(b==='cool')showCool(w)})});return}
+      if(a==='note'){show('v-history');editNotes(entry.id,()=>{renderHistory();if(isMob(w))return;modal(`<h3>Noch dehnen?</h3><button class="btn cool" data-a="cool">🧘 Cool-down &amp; Dehnen</button><button class="btn ghost" data-a="ok">Fertig</button>`,b=>{if(b==='cool')showCool(w)})});return}
       if(a==='cool')showCool(w);else show('v-history');
   });
   if(w.mode==='amrap'){
@@ -2054,18 +2323,20 @@ function goalDialog(){
   $('#gCal').onclick=()=>{$('#modal').classList.remove('on');show('v-set');setTimeout(()=>{$('#secCal').open=true;const c=$('#calBox');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},100)};
 }
 function snapshot(w){
-  const keys=['mode','level','regions','minutes','emomInt','tabRounds','tabWork','tabRest','zWork','zChange','zRounds','zRest','setCount','setRest','setOrder','mobMinutes','mobHold','timerOnly'];
+  const keys=['mode','level','regions','minutes','emomInt','tabRounds','tabWork','tabRest','zWork','zChange','zRounds','zRest','setCount','setRest','setOrder','mobMinutes','mobHold','timerOnly','ySeq','yTempo','yLevel','yGen'];
   const p={};keys.forEach(k=>p[k]=w[k]);
-  p.items=w.items.map(it=>({id:it.ex.id,name:it.ex.name,reps:it.reps,unit:itemUnit(it),dur:it.dur||null,reg:it.reg,desc:it.ex.desc||'',equip:it.ex.equip||[]}));
+  p.items=w.items.map(it=>({...(it.pid?{pid:it.pid,tier:it.tier,yopt:it.yopt}:{}),id:it.ex.id,name:it.ex.name,reps:it.reps,unit:itemUnit(it),dur:it.dur||null,reg:it.reg,desc:it.ex.desc||'',equip:it.ex.equip||[]}));
   return p;
 }
-function resText(h){return h.mode==='amrap'?`${h.rounds} Runden`:`${h.rounds}${h.ofRounds?'/'+h.ofRounds:''} ${h.mode==='zirkel'?'Stationen':h.mode==='sets'?'Sätze':h.mode==='mobility'?'Übungen':'Runden'}`}
+function resText(h){return h.mode==='amrap'?`${h.rounds} Runden`:`${h.rounds}${h.ofRounds?'/'+h.ofRounds:''} ${h.mode==='zirkel'?'Stationen':h.mode==='sets'?'Sätze':h.mode==='yoga'?'Haltungen':h.mode==='mobility'?'Übungen':'Runden'}`}
+/* Gespeicherte Yoga-Haltung wiederherstellen */
+function yogaRestore(p,it){if(!it.pid||!YOGA_POSES[it.pid])return null;const y=yogaItem(it.pid,it.tier??1,p.yTempo||'normal',it.yopt||{});if(it.dur)y.dur=it.dur;return y}
 function repeatWorkout(h){
   const p=h.plan;if(!p)return;
   const w={...p,regions:[...(p.regions||[])],id:uid(),planId:h.planId||h.id,
-    items:p.items.map(it=>({ex:(p.mode==='mobility'&&mobFind(it.name))||exercises.find(e=>e.id===it.id)||{id:it.id,name:it.name,unit:it.unit||'wdh',desc:it.desc,equip:it.equip||[],regions:[it.reg]},reg:it.reg,reps:it.reps,unit:it.unit||undefined,dur:it.dur||undefined}))};
+    items:p.items.map(it=>(p.mode==='yoga'&&yogaRestore(p,it))||({ex:(p.mode==='mobility'&&mobFind(it.name))||exercises.find(e=>e.id===it.id)||{id:it.id,name:it.name,unit:it.unit||'wdh',desc:it.desc,equip:it.equip||[],regions:[it.reg]},reg:it.reg,reps:it.reps,unit:it.unit||undefined,dur:it.dur||undefined}))};
   w.wanted=w.items.length;
-  w.cool=w.mode==='mobility'?[]:pickStretches(w.regions.length?w.regions:['ganzkoerper']);
+  w.cool=isMob(w)?[]:pickStretches(w.regions.length?w.regions:['ganzkoerper']);
   buildPhases(w);current=w;
   if(w.timerOnly){startRun(w);return}
   renderPlan();show('v-plan');
@@ -2124,10 +2395,10 @@ function openSharedData(d){
     config.timerOnly=true;saveConfig();renderCreate();show('v-new');toast('Geteilter Timer übernommen');return;
   }
   const w={...p,regions:[...(p.regions||[])],id:uid(),planId:null,
-    items:p.items.map(it=>({ex:(p.mode==='mobility'&&mobFind(it.name))||(it.id&&exercises.find(e=>e.id===it.id))||exercises.find(e=>e.name===it.name)||{id:'shared-'+uid(),name:it.name,unit:it.unit||'wdh',desc:it.desc||'',equip:it.equip||[],regions:[it.reg]},reg:it.reg,reps:it.reps,unit:it.unit||undefined,dur:it.dur||undefined}))};
+    items:p.items.map(it=>(p.mode==='yoga'&&yogaRestore(p,it))||({ex:(p.mode==='mobility'&&mobFind(it.name))||(it.id&&exercises.find(e=>e.id===it.id))||exercises.find(e=>e.name===it.name)||{id:'shared-'+uid(),name:it.name,unit:it.unit||'wdh',desc:it.desc||'',equip:it.equip||[],regions:[it.reg]},reg:it.reg,reps:it.reps,unit:it.unit||undefined,dur:it.dur||undefined}))};
   if(d.isPlan){w.planName=d.planName||'';w.planNote=d.note||'';w.fromShare=true;w.shared={isPlan:true}}
   else w.shared={date:d.date,mode:d.mode,rounds:d.rounds,ofRounds:d.ofRounds,done:d.done,note:d.note,exNotes:d.exNotes||{}};
-  w.wanted=w.items.length;w.cool=w.mode==='mobility'?[]:pickStretches(w.regions.length?w.regions:['ganzkoerper']);
+  w.wanted=w.items.length;w.cool=isMob(w)?[]:pickStretches(w.regions.length?w.regions:['ganzkoerper']);
   buildPhases(w);current=w;orderMode=false;renderPlan();show('v-plan');
 }
 function openShared(){
@@ -2217,7 +2488,41 @@ function renderHistory(){
 
 /* ===== Übungen ===== */
 let newUnit='wdh',newRegs=[],newEq=[],newCore=null,newStab=null,exFilter='all',editId=null;
+/* ===== Yoga-Haltungen zum Nachschlagen (separat von den Übungen) ===== */
+let exKind='ex',yGroup='all';
+const YOGA_GROUPS={stehend:'Stehend',balance:'Balance',stuetz:'Stütz & Kraft',rueck:'Rückbeugen',huefte:'Hüfte & Vorbeugen',umkehr:'Umkehrhaltungen',ruhe:'Atmung & Ruhe',flow:'Flows'};
+const YOGA_GROUP_OF={};Object.entries({
+  stehend:'berg vbeuge krieger1 krieger2 dreieck gdreieck seitwinkel pyramide graetsche stuhl ausfall hausfall girlande',
+  balance:'krieger3 baum adler taenzer halbmond grosszeh kraehe',stuetz:'hund brett chaturanga seitbrett delfin boot schiefe',
+  rueck:'katzekuh kobra hundauf heuschrecke bogen kamel bruecke rad fisch',huefte:'faden taube eidechse schmetterling sitzvbeuge kopfknie drehsitz ldrehung',
+  umkehr:'kopfstand schulterstand pflug',ruhe:'sitz wechsel kind beinewand kniebrust baby savasana',flow:'sonneA sonneB sonneS mond'
+}).forEach(([g,l])=>l.split(' ').forEach(k=>YOGA_GROUP_OF[k]=g));
+function yogaMinLevel(p){return p.v&&p.v.anf&&p.v.mit?'fort':p.v&&p.v.anf?'mit':null}
+function yogaPoseText(k){
+  const p=YOGA_POSES[k],lv=YT.map(t=>{const sub=p.v&&p.v[t];return `${LEVELS[t].name}: ${sub?'stattdessen '+YOGA_POSES[sub].n:(p.m&&p.m[t])||'Grundform'}`});
+  const inSeq=YOGA_SEQ.filter(q=>q.p.some(e=>(Array.isArray(e)?e[0]:e)===k)).map(q=>q.n);
+  return p.d+(p.flow?`\n\nAblauf: ${p.flow.steps.join(' → ')}`:'')+`\n\nAchte auf: ${p.c}`+(p.m||p.v?`\n\nStufen:\n${lv.join('\n')}`:'\n\nGleich auf allen Stufen.')+(inSeq.length?`\n\nIn Abfolgen: ${inSeq.join(', ')}`:'');
+}
+function renderYogaPoses(){
+  const words=norm($('#exTabSearch').value).trim().split(/\s+/).filter(Boolean);
+  const keys=Object.keys(YOGA_POSES),cnt=g=>keys.filter(k=>YOGA_GROUP_OF[k]===g).length;
+  const list=keys.filter(k=>(yGroup==='all'||YOGA_GROUP_OF[k]===yGroup)&&(!words.length||(h=>words.every(w=>h.includes(w)))(norm(`${YOGA_POSES[k].n} ${YOGA_POSES[k].s} ${YOGA_GROUPS[YOGA_GROUP_OF[k]]||''} yoga`))));
+  const amt=p=>p.flow?`≈ ${p.flow.sec} s / Runde`:p.fix?fmtMin(p.fix):p.b+' Atemzüge'+(p.side?'<br><span class="small muted">je Seite</span>':'');
+  $('#exGroups').innerHTML=`<div class="chips" style="margin-top:14px"><button class="chip sm ${yGroup==='all'?'on':''}" data-yg="all">Alle (${keys.length})</button>${Object.entries(YOGA_GROUPS).map(([g,n])=>`<button class="chip sm ${yGroup===g?'on':''}" data-yg="${g}">${n} (${cnt(g)})</button>`).join('')}</div>
+    <div class="card" style="margin-top:12px"><ul class="exlist" id="exUl">${list.length?list.map(k=>{const p=YOGA_POSES[k],ml=yogaMinLevel(p);return exRow({name:p.n,
+      sub:`<span class="rtags"><span class="tag" style="font-style:italic">${esc(p.s)}</span><span class="tag">${YOGA_GROUPS[YOGA_GROUP_OF[k]]||''}</span>${ml==='fort'?'<span class="tag" style="color:#B3261E">nur Fortgeschr.</span>':ml==='mit'?'<span class="tag" style="color:var(--warn)">ab Mittel</span>':''}${p.m||p.v?'<span class="tag" style="color:var(--accent);border-color:var(--accent)">3 Stufen</span>':''}</span>`,
+      right:`<span class="muted small" style="font-weight:500">${amt(p)}</span>`,desc:yogaPoseText(k)})}).join(''):'<li class="muted small">Keine passende Haltung.</li>'}</ul></div>
+    <p class="muted small">${words.length?list.length+' Treffer · ':''}Tippe auf eine Haltung für Anleitung und Stufen. Yoga-Haltungen kommen nur in Yoga-Abfolgen vor, nicht in den anderen Modi. Angaben bei Haltedauer „Normal“.</p>`;
+  $$('[data-yg]').forEach(b=>b.onclick=()=>{yGroup=b.dataset.yg;renderYogaPoses()});
+  bindDesc($('#exUl'));
+}
+$$('#exKind button').forEach(b=>b.onclick=()=>{exKind=b.dataset.k;$('#exTabSearch').value='';renderExercises()});
 function renderExercises(){
+  $$('#exKind button').forEach(x=>x.classList.toggle('on',x.dataset.k===exKind));
+  $('#exEdit').style.display=exKind==='yoga'?'none':'';
+  $('#exIntro').textContent=exKind==='yoga'?'Alle Haltungen der Yoga-Abfolgen – getrennt von den Übungen. Zum Nachschlagen, nicht bearbeitbar.':'Alle Übungen, die in Trainings vorkommen können. Mit ✎ bearbeiten, unten eigene hinzufügen.';
+  $('#exTabSearch').placeholder=exKind==='yoga'?'Haltung suchen, z. B. Krieger, Hund, Taube':'Übung suchen, z. B. Liegestütz, Rücken, Kettlebell, Rotation';
+  if(exKind==='yoga'){renderYogaPoses();return}
   const cnt=id=>exercises.filter(e=>e.regions.includes(id)).length;
   const words=norm($('#exTabSearch').value).trim().split(/\s+/).filter(Boolean);
   const list=exercises.filter(e=>(exFilter==='all'||e.regions.includes(exFilter)||needs(e).includes(exFilter)||(exFilter==='kg'&&!needs(e).length))&&(!words.length||(h=>words.every(w=>h.includes(w)))(hay(e)))).sort(exRank(words));
@@ -2446,7 +2751,7 @@ $('#btnA2HS').onclick=()=>showA2HS(isIOS()||!/Android/.test(navigator.userAgent)
 
 
 /* ===== Trainings speichern & senden (ohne Durchführung) ===== */
-function defaultPlanName(w){const r=(w.regions||[]).map(regName).filter(Boolean).join(' + ');return `${MODES[w.mode].name}${r?' · '+r:''}`}
+function defaultPlanName(w){if(w.mode==='yoga')return 'Yoga · '+(w.ySeq?yogaName(w):'');const r=(w.regions||[]).map(regName).filter(Boolean).join(' + ');return `${MODES[w.mode].name}${r?' · '+r:''}`}
 function openSaved(id,start){
   const t=saved.find(x=>x.id===id);if(!t)return;
   repeatWorkout({plan:t.plan,planId:t.id,id:t.id});
@@ -2475,8 +2780,8 @@ function savePlanDialog(){
 function planShareText(w,name,note){
   const L=[`💪 ${name}`,`${MODES[w.mode].name} · ${timeText(w)}`];
   if(w.regions&&w.regions.length)L.push(`Regionen: ${w.regions.map(regName).join(', ')}`);
-  L.push('');L.push('Übungen:');
-  w.items.forEach((it,i)=>L.push(`${i+1}. ${it.ex.name}${w.mode==='sets'?` (${w.setCount} × ${itemText(it)})`:w.mode==='mobility'?` (${it.dur||mobDur(it.ex,w)} s${it.ex.side?' je Seite':''})`:it.reps?` (${itemText(it)})`:it.dur?` (${it.dur} s)`:''}`));
+  L.push('');L.push(itemsWord(w.mode)+':');
+  w.items.forEach((it,i)=>L.push(`${i+1}. ${it.ex.name}${w.mode==='sets'?` (${w.setCount} × ${itemText(it)})`:w.mode==='yoga'?` (${it.dur?it.dur+' s':it.ex.amt}${it.ex.side?' je Seite':''})`:w.mode==='mobility'?` (${it.dur||mobDur(it.ex,w)} s${it.ex.side?' je Seite':''})`:it.reps?` (${itemText(it)})`:it.dur?` (${it.dur} s)`:''}`));
   if(note){L.push('');L.push('📝 '+note)}
   return L.join('\n');
 }
@@ -2504,12 +2809,12 @@ function recentPlans(){
 }
 function planLabel(h){
   const p=h.plan,regs=(p.regions||[]).map(regName).filter(Boolean).join(' + ');
-  return {title:`${MODES[p.mode]?.name||''}${regs?' · '+regs:''}`,sub:`${fmt(h.done)} min · ${p.items.length} Übungen · ${new Date(h.date).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})}`};
+  return {title:`${MODES[p.mode]?.name||''}${p.mode==='yoga'&&p.ySeq?' · '+yogaName(p):regs?' · '+regs:''}`,sub:`${fmt(h.done)} min · ${p.items.length} ${itemsWord(p.mode)} · ${new Date(h.date).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})}`};
 }
 function renderQuick(){
   const r=recentPlans(),ui=settings.uiOpen||(settings.uiOpen={saved:true,recent:false});
   const acc=(key,title,count,body)=>count?`<div class="acc ${ui[key]?'open':''}" data-acc="${key}"><button class="ah"><span>${title}</span><span class="cnt">${count} <i>▾</i></span></button><div class="ab">${body}</div></div>`:'';
-  const sv=saved.map(t=>`<div class="qrow" data-sopen="${t.id}"><div class="qt"><b>${esc(t.name)}</b><span>${esc(MODES[t.plan.mode]?.name||'')} · ${t.plan.items.length} Übungen${t.note?' · '+esc(t.note):''}</span></div><button class="qplay" data-sgo="${t.id}" aria-label="Sofort starten">▶</button></div>`).join('');
+  const sv=saved.map(t=>`<div class="qrow" data-sopen="${t.id}"><div class="qt"><b>${esc(t.name)}</b><span>${esc(MODES[t.plan.mode]?.name||'')} · ${t.plan.items.length} ${itemsWord(t.plan.mode)}${t.note?' · '+esc(t.note):''}</span></div><button class="qplay" data-sgo="${t.id}" aria-label="Sofort starten">▶</button></div>`).join('');
   const rc=r.map(h=>{const l=planLabel(h);return `<div class="qrow" data-qopen="${h.id}"><div class="qt"><b>${esc(l.title)}</b><span>${esc(l.sub)}</span></div><button class="qplay" data-qgo="${h.id}" aria-label="Sofort starten">▶</button></div>`}).join('');
   $('#quick').innerHTML=`<div class="qfast"><button data-qf="kraft">⚡ 5 min Kraft<small>Ganzkörper, ohne Geräte</small></button><button data-qf="mob">🧘 5 min Mobility<small>Lockern &amp; dehnen</small></button></div>`+
     acc('saved','💾 Meine Trainings',saved.length,sv)+acc('recent','↻ Zuletzt trainiert',r.length,rc);
@@ -2724,6 +3029,7 @@ $('#modeInfo').onclick=()=>modal(`<h3>Die Modi kurz erklärt</h3><ul class="minf
   <li><b>ZIRKEL</b> · <span class="muted">Zirkeltraining</span><p>Mehrere Stationen nacheinander, an jeder arbeitest du eine feste Zeit, dann kurz Wechsel zur nächsten. Nach der letzten Station folgt eine Pause und der nächste Durchgang.</p><p class="ex">Beispiel: 6 Stationen, je 45 s Arbeit / 15 s Wechsel, 3 Durchgänge.</p></li>
   <li><b>SETS</b> · <span class="muted">Sätze &amp; Wiederholungen</span><p>Klassisches Training ohne Zeitdruck: Du machst eine Übung mit fester Wiederholungszahl, tippst auf „Satz fertig“, dann läuft die Pause. Wähle, ob du erst alle Sätze einer Übung machst oder die Übungen im Wechsel.</p><p class="ex">Beispiel: 4 Core-Übungen, je 3 × 15 Wdh., 1 min Pause.</p></li>
   <li><b>MOBILITY</b> · <span class="muted">Dehnen &amp; Beweglichkeit</span><p>Eine ruhige Einheit für die gewählten Körperregionen: erst lockernde Bewegungen, dann Dehnungen zum Halten, am Ende ruhige Atmung. Ideal an Tagen mit wenig Energie oder als Ausgleich – zählt fürs Wochenziel.</p><p class="ex">Beispiel: 10 min Rücken + Schultern, 30 s pro Dehnung.</p></li>
+  <li><b>YOGA</b> · <span class="muted">Feste Abfolgen</span><p>Fertige Abfolgen von Morgen-Flow bis Sivananda-Grundreihe. Du filterst nach Fokus und Länge und stellst Stufe und Haltedauer ein. Die Stufe wählt je Haltung die passende Variante, z. B. Kopfstand nur bei Fortgeschritten.</p><p class="ex">Beispiel: Kraft-Flow, Mittel, 5 Atemzüge pro Haltung ≈ 17 min.</p></li>
 </ul><button class="btn primary" data-a="ok">Verstanden</button>`);
 renderCreate();
 syncWeeks();renderWeek();$('#weekCard').onclick=goalDialog;renderQuick();
@@ -2743,7 +3049,7 @@ $('#btnPasteShared').onclick=pasteShared;
 $('#exTabSearch').addEventListener('input',renderExercises);
 $('#exTabClear').onclick=()=>{$('#exTabSearch').value='';renderExercises()};
 /* ===== Updates: neue Version erkennen und automatisch neu laden ===== */
-const APP_VERSION='v73';
+const APP_VERSION='v77';
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
